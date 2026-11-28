@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { requireAdmin } = require('../middleware/auth');
 const User = require('../models/User');
 const Scholarship = require('../models/Scholarship');
 const Lead = require('../models/Lead');
@@ -37,7 +38,7 @@ router.post('/whatsapp-click', async (req, res) => {
   }
 });
 
-router.get('/', async (req, res) => {
+router.get('/', requireAdmin, async (req, res) => {
   try {
     const studentCount = await User.countDocuments({ role: 'student' });
     const scholarshipCount = await Scholarship.countDocuments();

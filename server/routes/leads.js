@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
+const { requireAdmin } = require('../middleware/auth');
 const Lead = require('../models/Lead');
 
 // Get all leads
-router.get('/', async (req, res) => {
+router.get('/', requireAdmin, async (req, res) => {
   try {
     const leads = await Lead.find().sort({ createdAt: -1 });
     res.json(leads);
@@ -24,7 +25,7 @@ router.post('/', async (req, res) => {
 });
 
 // Update lead (Mark as read, update status)
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireAdmin, async (req, res) => {
   try {
     const updatedLead = await Lead.findByIdAndUpdate(req.params.id, req.body, { new: true });
     res.json(updatedLead);
@@ -34,7 +35,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete lead
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   try {
     await Lead.findByIdAndDelete(req.params.id);
     res.json({ message: 'Lead deleted' });

@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const router = express.Router();
+const { requireAdmin } = require('../middleware/auth');
 const BlogPost = require('../models/BlogPost');
 
 router.get('/', async (req, res) => {
@@ -30,7 +31,7 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', requireAdmin, async (req, res) => {
   const post = new BlogPost(req.body);
   try {
     const newPost = await post.save();
@@ -40,7 +41,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireAdmin, async (req, res) => {
   try {
     const updatedPost = await BlogPost.findByIdAndUpdate(req.params.id, req.body, { new: true });
     res.json(updatedPost);
@@ -49,7 +50,7 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   try {
     await BlogPost.findByIdAndDelete(req.params.id);
     res.json({ message: 'Post deleted' });

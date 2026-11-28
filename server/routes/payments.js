@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { requireAdmin } = require('../middleware/auth');
 const Payment = require('../models/Payment');
 const jwt = require('jsonwebtoken');
 
@@ -55,7 +56,7 @@ router.post('/', async (req, res) => {
 });
 
 // Admin: Get all payments
-router.get('/admin', async (req, res) => {
+router.get('/admin', requireAdmin, async (req, res) => {
   const userId = getUserId(req);
   if (!userId) return res.status(401).json({ message: 'Unauthorized' });
 
@@ -70,7 +71,7 @@ router.get('/admin', async (req, res) => {
 });
 
 // Admin: Update payment status
-router.put('/admin/:id', async (req, res) => {
+router.put('/admin/:id', requireAdmin, async (req, res) => {
   const userId = getUserId(req);
   if (!userId) return res.status(401).json({ message: 'Unauthorized' });
 

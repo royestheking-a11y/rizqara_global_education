@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { requireAdmin } = require('../middleware/auth');
 const HeroSlide = require('../models/HeroSlide');
 
 // GET — sorted by order
@@ -13,7 +14,7 @@ router.get('/', async (req, res) => {
 });
 
 // POST — create new slide
-router.post('/', async (req, res) => {
+router.post('/', requireAdmin, async (req, res) => {
   try {
     const count = await HeroSlide.countDocuments();
     const slide = new HeroSlide({ ...req.body, order: req.body.order ?? count });
@@ -25,7 +26,7 @@ router.post('/', async (req, res) => {
 });
 
 // PATCH /reorder — bulk update order positions
-router.patch('/reorder', async (req, res) => {
+router.patch('/reorder', requireAdmin, async (req, res) => {
   try {
     const updates = req.body; // [{id, order}, ...]
     await Promise.all(
@@ -40,7 +41,7 @@ router.patch('/reorder', async (req, res) => {
 });
 
 // PUT /:id — update slide
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireAdmin, async (req, res) => {
   try {
     const updatedSlide = await HeroSlide.findByIdAndUpdate(req.params.id, req.body, { new: true });
     res.json(updatedSlide);
@@ -50,7 +51,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE /:id
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   try {
     await HeroSlide.findByIdAndDelete(req.params.id);
     res.json({ message: 'Slide deleted' });

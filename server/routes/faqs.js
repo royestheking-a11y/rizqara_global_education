@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { requireAdmin } = require('../middleware/auth');
 const FAQ = require('../models/FAQ');
 
 router.get('/', async (req, res) => {
@@ -11,7 +12,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', requireAdmin, async (req, res) => {
   const faq = new FAQ(req.body);
   try {
     const newFAQ = await faq.save();
@@ -21,7 +22,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireAdmin, async (req, res) => {
   try {
     const updatedFAQ = await FAQ.findByIdAndUpdate(req.params.id, req.body, { new: true });
     res.json(updatedFAQ);
@@ -30,7 +31,7 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   try {
     await FAQ.findByIdAndDelete(req.params.id);
     res.json({ message: 'FAQ deleted' });

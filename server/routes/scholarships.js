@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const router = express.Router();
+const { requireAdmin } = require('../middleware/auth');
 const Scholarship = require('../models/Scholarship');
 
 // Get all scholarships
@@ -38,7 +39,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // Create scholarship (Admin only - simplification)
-router.post('/', async (req, res) => {
+router.post('/', requireAdmin, async (req, res) => {
   const scholarship = new Scholarship(req.body);
   try {
     const newScholarship = await scholarship.save();
@@ -49,7 +50,7 @@ router.post('/', async (req, res) => {
 });
 
 // Update scholarship
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireAdmin, async (req, res) => {
   try {
     const updatedScholarship = await Scholarship.findByIdAndUpdate(req.params.id, req.body, { new: true });
     res.json(updatedScholarship);
@@ -59,7 +60,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete scholarship
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   try {
     await Scholarship.findByIdAndDelete(req.params.id);
     res.json({ message: 'Scholarship deleted' });

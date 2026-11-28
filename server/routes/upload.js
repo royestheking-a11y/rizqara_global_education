@@ -1,25 +1,17 @@
 const express = require('express');
 const router = express.Router();
 const { upload } = require('../config/cloudinary');
+const { requireAuth, requireAdmin } = require('../middleware/auth');
 
-router.post('/', (req, res) => {
-  console.log("Incoming upload request...");
-  
+// Students upload their documents; admins upload site images.
+router.post('/', requireAuth, (req, res) => {
   upload.single('file')(req, res, (err) => {
     if (err) {
-      console.error("Upload Error:", err);
-      return res.status(500).json({ 
-        message: 'Internal Server Error during upload', 
-        error: err.message 
-      });
+      const tooBig = err.code === 'LIMIT_FILE_SIZE';
+      return res.status(400).json({ message: tooBig ? 'File is larger than 5 MB' : err.message });
     }
+    if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
 
-    if (!req.file) {
-      console.warn("No file received in request");
-      return res.status(400).json({ message: 'No file uploaded' });
-    }
-
-    console.log("Upload successful:", req.file.path);
     res.json({
       url: req.file.path,
       public_id: req.file.filename
@@ -27,16 +19,16 @@ router.post('/', (req, res) => {
   });
 });
 
-router.post('/multiple', upload.array('files', 10), (req, res) => {
-  if (req.files) {
-    const urls = req.files.map(file => ({
-      url: file.path,
-      public_id: file.filename
-    }));
-    res.json(urls);
-  } else {
-    res.status(400).json({ message: 'Files upload failed' });
-  }
+router.post('/multiple', requireAdmin, (req, res) => {
+  upload.array('files', 10)(req, res, (err) => {
+    if (err) {
+      const tooBig = err.code === 'LIMIT_FILE_SIZE';
+      return res.status(400).json({ message: tooBig ? 'A file is larger than 5 MB' : err.message });
+    }
+    if (!req.files?.length) return res.status(400).json({ message: 'No files uploaded' });
+
+    res.json(req.files.map(file => ({ url: file.path, public_id: file.filename })));
+  });
 });
 
 module.exports = router;

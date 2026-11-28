@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { requireAdmin } = require('../middleware/auth');
 const Message = require('../models/Message');
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
@@ -37,7 +38,7 @@ router.get('/', async (req, res) => {
 });
 
 // Admin: Get all conversations (grouped by student)
-router.get('/admin/conversations', async (req, res) => {
+router.get('/admin/conversations', requireAdmin, async (req, res) => {
   const userId = getUserId(req);
   if (!userId) return res.status(401).json({ message: 'Unauthorized' });
 
@@ -73,7 +74,7 @@ router.get('/admin/conversations', async (req, res) => {
 });
 
 // Admin: Get specific student conversation
-router.get('/admin/:studentId', async (req, res) => {
+router.get('/admin/:studentId', requireAdmin, async (req, res) => {
   const adminId = getUserId(req);
   const { studentId } = req.params;
   if (!adminId) return res.status(401).json({ message: 'Unauthorized' });
@@ -100,9 +101,14 @@ router.post('/', async (req, res) => {
   const senderId = getUserId(req);
   if (!senderId) return res.status(401).json({ message: 'Unauthorized' });
 
-  let { receiverId, content, isAdmin, toAdmin } = req.body;
+  let { receiverId, content, toAdmin } = req.body;
 
   try {
+    // Only real admins can send messages marked as coming from the admin team.
+    const sender = await User.findById(senderId).select('role');
+    if (!sender) return res.status(401).json({ message: 'Unauthorized' });
+    const isAdmin = sender.role === 'admin';
+
     // If toAdmin is true, find an admin user to receive the message
     if (toAdmin && !receiverId) {
       const admin = await User.findOne({ role: 'admin' });
@@ -116,7 +122,7 @@ router.post('/', async (req, res) => {
       sender: senderId,
       receiver: receiverId,
       content,
-      isAdmin: isAdmin || false
+      isAdmin
     });
 
     const savedMsg = await message.save();

@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
+const { requireAdmin } = require('../middleware/auth');
 const ManualApplication = require('../models/ManualApplication');
 
 // Get all manual student applications
-router.get('/', async (req, res) => {
+router.get('/', requireAdmin, async (req, res) => {
   try {
     const list = await ManualApplication.find().sort({ updatedAt: -1 });
     res.json(list);
@@ -13,7 +14,7 @@ router.get('/', async (req, res) => {
 });
 
 // Get manual stats (daily, monthly, yearly counts & revenue)
-router.get('/stats', async (req, res) => {
+router.get('/stats', requireAdmin, async (req, res) => {
   try {
     const list = await ManualApplication.find({});
     
@@ -107,7 +108,7 @@ router.get('/stats', async (req, res) => {
 });
 
 // Get single manual application record
-router.get('/:id', async (req, res) => {
+router.get('/:id', requireAdmin, async (req, res) => {
   try {
     const record = await ManualApplication.findById(req.params.id);
     if (!record) return res.status(404).json({ message: 'Record not found' });
@@ -118,7 +119,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // Create manual application record (New Student)
-router.post('/', async (req, res) => {
+router.post('/', requireAdmin, async (req, res) => {
   try {
     // If applications are not provided, make sure we have at least one from initial form
     const bodyData = req.body;
@@ -147,7 +148,7 @@ router.post('/', async (req, res) => {
 });
 
 // Update manual application record (Update Student or Applications array)
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireAdmin, async (req, res) => {
   try {
     const updatedRecord = await ManualApplication.findByIdAndUpdate(
       req.params.id, 
@@ -162,7 +163,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete manual application record
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   try {
     const deletedRecord = await ManualApplication.findByIdAndDelete(req.params.id);
     if (!deletedRecord) return res.status(404).json({ message: 'Record not found' });
