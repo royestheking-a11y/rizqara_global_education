@@ -27,7 +27,7 @@ const userSchema = new mongoose.Schema({
   payments: [{
     id: String,
     date: String,
-    type: String,
+    type: { type: String },
     amount: String,
     status: String,
     method: String
@@ -37,9 +37,15 @@ const userSchema = new mongoose.Schema({
     title: String,
     message: String,
     date: String,
-    type: String,
+    type: { type: String },
     isRead: { type: Boolean, default: false }
-  }]
+  }],
+  // Password reset: only a SHA-256 hash of the emailed token is stored. Never returned by queries.
+  resetPasswordHash: { type: String, select: false },
+  resetPasswordExpires: { type: Date, select: false },
+  // Deadline reminders already sent, e.g. "<scholarshipId>:14" — prevents duplicates.
+  remindersSent: { type: [String], default: [], select: false },
+  emailReminders: { type: Boolean, default: true }
 }, { timestamps: true });
 
 module.exports = mongoose.model('User', userSchema);

@@ -1,7 +1,7 @@
 // RizQara Global Education - Demo Data
 
-export const MAROON = "#7B1F2E";
-export const GOLD = "#7B1F2E"; // Standardizing to Maroon
+export const MAROON = "#500000";
+export const GOLD = "#500000"; // Standardizing to Maroon
 
 export interface Scholarship {
   _id?: string;
@@ -142,7 +142,7 @@ export const heroSlidesData: HeroSlide[] = [
     subtitle: "Government Scholarship · University Admission · Visa Support",
     cta1: "Explore Scholarships",
     cta2: "Free Profile Check",
-    bgGradient: "linear-gradient(135deg, #7B1F2E 0%, #3D0F17 100%)",
+    bgGradient: "linear-gradient(135deg, #500000 0%, #39000D 100%)",
     image: "https://images.unsplash.com/photo-1523050335102-c32509b45f09?w=1200",
     badgeIcon: "GraduationCap",
     badge: "1,000+ Scholarships Listed",
@@ -154,7 +154,7 @@ export const heroSlidesData: HeroSlide[] = [
     subtitle: "Find countries & universities based on your profile — IELTS not required.",
     cta1: "Check Eligibility",
     cta2: "No IELTS Options",
-    bgGradient: "linear-gradient(135deg, #1A3A5C 0%, #0D2040 100%)",
+    bgGradient: "linear-gradient(135deg, #650C20 0%, #500000 100%)",
     image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1200",
     badgeIcon: "FileCheck",
     badge: "19+ No IELTS Scholarships",
@@ -166,7 +166,7 @@ export const heroSlidesData: HeroSlide[] = [
     subtitle: "Step-by-step guidance for scholarship applications by experienced consultants.",
     cta1: "Start Your Journey",
     cta2: "See Success Stories",
-    bgGradient: "linear-gradient(135deg, #1A3A2A 0%, #0D2018 100%)",
+    bgGradient: "linear-gradient(135deg, #670C21 0%, #39000D 100%)",
     image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200",
     badgeIcon: "CheckCircle",
     badge: "500+ Success Stories",
@@ -178,7 +178,7 @@ export const heroSlidesData: HeroSlide[] = [
     subtitle: "See every step from document check to final submission on your dashboard.",
     cta1: "Create Account",
     cta2: "See Dashboard",
-    bgGradient: "linear-gradient(135deg, #3D2A1A 0%, #1A1208 100%)",
+    bgGradient: "linear-gradient(135deg, #79334B 0%, #500000 100%)",
     image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=1200",
     badgeIcon: "BarChart3",
     badge: "Real-time Tracking",

@@ -5,7 +5,7 @@ const Testimonial = require('../models/Testimonial');
 
 router.get('/', async (req, res) => {
   try {
-    const testimonials = await Testimonial.find().sort({ createdAt: -1 });
+    const testimonials = await Testimonial.find().sort({ featured: -1, createdAt: -1 });
     res.json(testimonials);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -24,7 +24,7 @@ router.post('/', requireAdmin, async (req, res) => {
 
 router.put('/:id', requireAdmin, async (req, res) => {
   try {
-    const updatedTestimonial = await Testimonial.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const updatedTestimonial = await Testimonial.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
     res.json(updatedTestimonial);
   } catch (err) {
     res.status(400).json({ message: err.message });

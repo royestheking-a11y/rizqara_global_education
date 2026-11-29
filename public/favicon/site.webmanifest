@@ -1,6 +1,6 @@
 {
-  "name": "Rizqara Global Education",
-  "short_name": "Rizqara Global Education",
+  "name": "RizQara Global Education",
+  "short_name": "RizQara Global Education",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -15,7 +15,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#5a0303",
-  "background_color": "#5a0303",
+  "theme_color": "#4f0101",
+  "background_color": "#4f0101",
   "display": "standalone"
 }

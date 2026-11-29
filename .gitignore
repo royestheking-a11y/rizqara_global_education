@@ -36,3 +36,6 @@ build/
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# Local database exports made during content updates
+backups/

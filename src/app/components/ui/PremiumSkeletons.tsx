@@ -2,7 +2,7 @@ import { Skeleton } from "./skeleton";
 
 export function HeroSkeleton() {
   return (
-    <section className="w-full py-4 md:py-6" style={{ backgroundColor: "#FDF8F5" }}>
+    <section className="w-full py-4 md:py-6" style={{ backgroundColor: "#FDF5F7" }}>
       <div className="max-w-7xl mx-auto px-4">
         <Skeleton className="w-full aspect-[16/9] md:aspect-[21/9] rounded-2xl md:rounded-3xl" />
       </div>
@@ -12,7 +12,7 @@ export function HeroSkeleton() {
 
 export function CategorySkeleton() {
   return (
-    <section className="py-16 bg-[#FDF8F5]">
+    <section className="py-16 bg-[#FDF5F7]">
       <div className="max-w-7xl mx-auto px-4">
         <div className="text-center mb-10 space-y-3">
           <div className="flex justify-center"><Skeleton className="h-6 w-32 rounded-full" /></div>
@@ -21,7 +21,7 @@ export function CategorySkeleton() {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {[1, 2, 3, 4, 5, 6].map(i => (
-            <div key={i} className="bg-white rounded-2xl p-6 text-center border border-gray-100 space-y-3">
+            <div key={i} className="brand-card-surface rounded-2xl p-6 text-center border border-brand-card-edge space-y-3">
               <Skeleton className="w-11 h-11 rounded-xl mx-auto" />
               <Skeleton className="h-4 w-20 mx-auto" />
               <Skeleton className="h-3 w-24 mx-auto" />
@@ -35,7 +35,7 @@ export function CategorySkeleton() {
 
 export function ScholarshipCardSkeleton() {
   return (
-    <div className="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm space-y-4 p-4">
+    <div className="brand-card-surface rounded-2xl overflow-hidden border border-brand-card-edge shadow-sm space-y-4 p-4">
       <Skeleton className="w-full h-40 rounded-xl" />
       <div className="space-y-3">
         <div className="flex justify-between items-center">
@@ -76,7 +76,7 @@ export function RunningScholarshipsSkeleton() {
 
 export function CountrySkeleton() {
   return (
-    <section className="py-16 bg-[#FDF8F5]">
+    <section className="py-16 bg-[#FDF5F7]">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-10 gap-4">
           <div className="space-y-2">
@@ -88,7 +88,7 @@ export function CountrySkeleton() {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {[1, 2, 3, 4, 5].map(i => (
-            <div key={i} className="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
+            <div key={i} className="brand-card-surface rounded-2xl overflow-hidden border border-brand-card-edge shadow-sm">
               <Skeleton className="h-36 w-full" />
               <div className="p-3 flex justify-between items-center">
                 <Skeleton className="h-4 w-24" />
@@ -104,7 +104,7 @@ export function CountrySkeleton() {
 
 export function DetailsSkeleton() {
   return (
-    <div className="min-h-screen bg-[#FDF8F5]">
+    <div className="min-h-screen bg-[#FDF5F7]">
       {/* Hero */}
       <div className="bg-white border-b border-gray-100 py-10">
         <div className="max-w-6xl mx-auto px-4">
@@ -135,7 +135,7 @@ export function DetailsSkeleton() {
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <div className="brand-card-surface rounded-2xl p-6 shadow-sm border border-brand-card-edge">
               <Skeleton className="h-6 w-40 mb-4" />
               <div className="grid grid-cols-3 gap-4">
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => (
@@ -143,7 +143,7 @@ export function DetailsSkeleton() {
                 ))}
               </div>
             </div>
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100">
+            <div className="brand-card-surface rounded-2xl shadow-sm border border-brand-card-edge">
               <div className="flex border-b border-gray-100 p-4 gap-4">
                 {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-8 w-20" />)}
               </div>
@@ -155,13 +155,13 @@ export function DetailsSkeleton() {
             </div>
           </div>
           <div className="space-y-5">
-            <div className="bg-white rounded-2xl p-5 border border-gray-100 space-y-4">
+            <div className="brand-card-surface rounded-2xl p-5 border border-brand-card-edge space-y-4">
               <Skeleton className="h-6 w-3/4" />
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-12 w-full rounded-xl" />
             </div>
-            <div className="bg-white rounded-2xl p-5 border border-gray-100 space-y-3">
+            <div className="brand-card-surface rounded-2xl p-5 border border-brand-card-edge space-y-3">
               <Skeleton className="h-6 w-1/2" />
               {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-8 w-full" />)}
             </div>
@@ -174,7 +174,7 @@ export function DetailsSkeleton() {
 
 export function ScholarshipsSkeleton() {
   return (
-    <div className="min-h-screen bg-[#FDF8F5]">
+    <div className="min-h-screen bg-[#FDF5F7]">
       {/* Header */}
       <div className="bg-white border-b border-gray-100 py-12">
         <div className="max-w-7xl mx-auto px-4 space-y-4">
@@ -189,7 +189,7 @@ export function ScholarshipsSkeleton() {
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex gap-6">
           <div className="hidden lg:block w-64 space-y-6">
-            <div className="bg-white rounded-2xl p-4 border border-gray-100 space-y-6">
+            <div className="brand-card-surface rounded-2xl p-4 border border-brand-card-edge space-y-6">
               {[1, 2, 3, 4, 5].map(i => (
                 <div key={i} className="space-y-2">
                   <Skeleton className="h-4 w-20" />
@@ -223,7 +223,7 @@ export function GenericGridSkeleton() {
   return (
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
       {[1, 2, 3, 4, 5, 6].map(i => (
-        <div key={i} className="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm space-y-4 p-5">
+        <div key={i} className="brand-card-surface rounded-2xl overflow-hidden border border-brand-card-edge shadow-sm space-y-4 p-5">
           <Skeleton className="h-48 w-full rounded-xl" />
           <div className="space-y-3">
             <Skeleton className="h-6 w-3/4" />
@@ -248,7 +248,7 @@ export function ServiceSkeleton() {
   return (
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
       {[1, 2, 3].map(i => (
-        <div key={i} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-6">
+        <div key={i} className="brand-card-surface rounded-2xl p-6 shadow-sm border border-brand-card-edge space-y-6">
           <div className="flex justify-between">
             <Skeleton className="w-12 h-12 rounded-xl" />
             <Skeleton className="h-6 w-16 rounded-full" />
@@ -272,7 +272,7 @@ export function BlogSkeleton() {
   return (
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
       {[1, 2, 3, 4, 5, 6].map(i => (
-        <div key={i} className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+        <div key={i} className="brand-card-surface rounded-2xl overflow-hidden shadow-sm border border-brand-card-edge">
           <Skeleton className="h-44 w-full" />
           <div className="p-5 space-y-4">
             <Skeleton className="h-6 w-full" />
@@ -317,7 +317,7 @@ export function TestimonialSkeleton() {
   return (
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
       {[1, 2, 3, 4, 5, 6].map(i => (
-        <div key={i} className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
+        <div key={i} className="brand-card-surface rounded-2xl p-5 shadow-sm border border-brand-card-edge space-y-4">
           <div className="flex items-start gap-3">
             <Skeleton className="w-12 h-12 rounded-full" />
             <div className="space-y-2">
@@ -350,7 +350,7 @@ export function DashboardSkeleton() {
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map(i => (
-          <div key={i} className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 space-y-3">
+          <div key={i} className="brand-card-surface rounded-xl p-4 shadow-sm border border-brand-card-edge space-y-3">
             <Skeleton className="h-5 w-5 rounded" />
             <Skeleton className="h-8 w-16" />
             <Skeleton className="h-3 w-20" />
@@ -359,7 +359,7 @@ export function DashboardSkeleton() {
       </div>
 
       {/* Timeline */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+      <div className="brand-card-surface rounded-2xl shadow-sm border border-brand-card-edge p-5">
         <Skeleton className="h-6 w-40 mb-6" />
         <div className="flex gap-4 overflow-hidden">
           {[1, 2, 3, 4, 5, 6].map(i => (
@@ -373,7 +373,7 @@ export function DashboardSkeleton() {
 
       {/* Grid of cards */}
       <div className="grid md:grid-cols-2 gap-6">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">
+        <div className="brand-card-surface rounded-2xl shadow-sm border border-brand-card-edge p-5 space-y-4">
           <Skeleton className="h-6 w-40" />
           <div className="flex gap-4">
             <Skeleton className="w-16 h-16 rounded-xl" />
@@ -384,7 +384,7 @@ export function DashboardSkeleton() {
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">
+        <div className="brand-card-surface rounded-2xl shadow-sm border border-brand-card-edge p-5 space-y-4">
           <Skeleton className="h-6 w-40" />
           <div className="space-y-3">
             <Skeleton className="h-10 w-full rounded-xl" />
@@ -398,7 +398,7 @@ export function DashboardSkeleton() {
 
 export function TableSkeleton() {
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div className="brand-card-surface rounded-2xl shadow-sm border border-brand-card-edge overflow-hidden">
       <div className="p-5 border-b border-gray-100 flex justify-between items-center">
         <Skeleton className="h-6 w-40" />
         <Skeleton className="h-10 w-32 rounded-xl" />

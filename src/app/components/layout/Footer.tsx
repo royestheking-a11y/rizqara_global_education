@@ -1,9 +1,11 @@
+import { useSiteSettings } from "../../hooks/useSiteSettings";
 import { Link, useNavigate } from "react-router";
 import { Phone, Mail, MapPin, Facebook, Instagram, Linkedin, Youtube, ArrowRight, Shield } from "lucide-react";
 import { Logo } from "./Logo";
 import { useAuth } from "../../hooks/useAuth";
 
 export function Footer() {
+  const office = useSiteSettings();
   const { isLoggedIn } = useAuth();
   const navigate = useNavigate();
 
@@ -18,7 +20,7 @@ export function Footer() {
   return (
     <footer style={{ backgroundColor: "#FFFFFF", borderTop: "1px solid #f3f4f6" }} className="text-gray-600">
       {/* CTA Banner */}
-      <div style={{ background: "linear-gradient(135deg, #7B1F2E, #3D0F17)" }} className="py-10">
+      <div style={{ background: "linear-gradient(135deg, #500000, #39000D)" }} className="py-10">
         <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-6">
           <div>
             <h3 className="text-white font-bold mb-1">Ready to Study Abroad?</h3>
@@ -28,7 +30,7 @@ export function Footer() {
             <button
               onClick={handleProfileCheck}
               className="px-6 py-3 bg-white text-sm font-bold rounded-xl transition-all hover:bg-gray-50 shadow-sm"
-              style={{ color: "#7B1F2E" }}
+              style={{ color: "#500000" }}
             >
               Free Profile Check
             </button>
@@ -55,23 +57,23 @@ export function Footer() {
               We help students from all around the world find fully-funded scholarships, prepare documents, and achieve their global education dreams.
             </p>
             <div className="flex flex-col gap-3 text-sm">
-              <a href="tel:+8801915342776" className="flex items-center gap-3 text-gray-600 hover:text-[#7B1F2E] transition-colors group">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-[#7B1F2E] transition-colors" style={{ backgroundColor: "#7B1F2E10" }}>
-                  <Phone size={13} style={{ color: "#7B1F2E" }} />
+              <a href="tel:+8801915342776" className="flex items-center gap-3 text-gray-600 hover:text-[#500000] transition-colors group">
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-[#500000] transition-colors" style={{ backgroundColor: "#50000010" }}>
+                  <Phone size={13} style={{ color: "#500000" }} />
                 </div>
                 +880 1915-342776
               </a>
-              <a href="mailto:rizqaraglobaleducation@gmail.com" className="flex items-center gap-3 text-gray-600 hover:text-[#7B1F2E] transition-colors group">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-[#7B1F2E] transition-colors" style={{ backgroundColor: "#7B1F2E10" }}>
-                  <Mail size={13} style={{ color: "#7B1F2E" }} />
+              <a href="mailto:rizqaraglobaleducation@gmail.com" className="flex items-center gap-3 text-gray-600 hover:text-[#500000] transition-colors group">
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-[#500000] transition-colors" style={{ backgroundColor: "#50000010" }}>
+                  <Mail size={13} style={{ color: "#500000" }} />
                 </div>
                 rizqaraglobaleducation@gmail.com
               </a>
               <div className="flex items-center gap-3 text-gray-600">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "#7B1F2E10" }}>
-                  <MapPin size={13} style={{ color: "#7B1F2E" }} />
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "#50000010" }}>
+                  <MapPin size={13} style={{ color: "#500000" }} />
                 </div>
-                Global Offices
+                {office?.address ? [office.address, office.city].filter(Boolean).join(", ") : "Global Offices"}
               </div>
             </div>
             <div className="flex flex-wrap gap-2.5 mt-6">
@@ -98,14 +100,14 @@ export function Footer() {
                   rel="noopener noreferrer"
                   aria-label={s.label}
                   className="w-9 h-9 rounded-xl flex items-center justify-center transition-all hover:scale-110"
-                  style={{ backgroundColor: "#7B1F2E10", color: "#7B1F2E" }}
+                  style={{ backgroundColor: "#50000010", color: "#500000" }}
                   onMouseEnter={e => {
-                    e.currentTarget.style.backgroundColor = "#7B1F2E";
+                    e.currentTarget.style.backgroundColor = "#500000";
                     e.currentTarget.style.color = "#FFFFFF";
                   }}
                   onMouseLeave={e => {
-                    e.currentTarget.style.backgroundColor = "#7B1F2E10";
-                    e.currentTarget.style.color = "#7B1F2E";
+                    e.currentTarget.style.backgroundColor = "#50000010";
+                    e.currentTarget.style.color = "#500000";
                   }}
                 >
                   {s.icon}
@@ -117,7 +119,7 @@ export function Footer() {
           {/* Quick Links */}
           <div>
             <h4 className="text-gray-900 font-bold mb-5 text-sm uppercase tracking-wider flex items-center gap-2">
-              <span className="w-4 h-0.5 inline-block" style={{ backgroundColor: "#7B1F2E" }} /> Quick Links
+              <span className="w-4 h-0.5 inline-block" style={{ backgroundColor: "#500000" }} /> Quick Links
             </h4>
             <ul className="flex flex-col gap-2.5">
               {[
@@ -134,9 +136,9 @@ export function Footer() {
                 <li key={link.path}>
                   <Link
                     to={link.path}
-                    className="text-sm text-gray-600 hover:text-[#7B1F2E] flex items-center gap-2 group transition-colors"
+                    className="text-sm text-gray-600 hover:text-[#500000] flex items-center gap-2 group transition-colors"
                   >
-                    <ArrowRight size={11} style={{ color: "#7B1F2E" }} className="group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight size={11} style={{ color: "#500000" }} className="group-hover:translate-x-1 transition-transform" />
                     {link.label}
                   </Link>
                 </li>
@@ -147,7 +149,7 @@ export function Footer() {
           {/* Services */}
           <div>
             <h4 className="text-gray-900 font-bold mb-5 text-sm uppercase tracking-wider flex items-center gap-2">
-              <span className="w-4 h-0.5 inline-block" style={{ backgroundColor: "#7B1F2E" }} /> Our Services
+              <span className="w-4 h-0.5 inline-block" style={{ backgroundColor: "#500000" }} /> Our Services
             </h4>
             <ul className="flex flex-col gap-2.5">
               {[
@@ -161,8 +163,8 @@ export function Footer() {
                 "Application Support",
               ].map(s => (
                 <li key={s}>
-                  <Link to="/services" className="text-sm text-gray-600 hover:text-[#7B1F2E] flex items-center gap-2 group transition-colors">
-                    <ArrowRight size={11} style={{ color: "#7B1F2E" }} className="group-hover:translate-x-1 transition-transform" />
+                  <Link to="/services" className="text-sm text-gray-600 hover:text-[#500000] flex items-center gap-2 group transition-colors">
+                    <ArrowRight size={11} style={{ color: "#500000" }} className="group-hover:translate-x-1 transition-transform" />
                     {s}
                   </Link>
                 </li>
@@ -173,7 +175,7 @@ export function Footer() {
           {/* Top Scholarships */}
           <div>
             <h4 className="text-gray-900 font-bold mb-5 text-sm uppercase tracking-wider flex items-center gap-2">
-              <span className="w-4 h-0.5 inline-block" style={{ backgroundColor: "#7B1F2E" }} /> Top Scholarships
+              <span className="w-4 h-0.5 inline-block" style={{ backgroundColor: "#500000" }} /> Top Scholarships
             </h4>
             <ul className="flex flex-col gap-2.5">
               {[
@@ -186,7 +188,7 @@ export function Footer() {
                 { label: "China CSC Scholarship",       flag: "🇨🇳", path: "/scholarships/china-csc-scholarship" },
               ].map(s => (
                 <li key={s.path}>
-                  <Link to={s.path} className="text-sm text-gray-600 hover:text-[#7B1F2E] flex items-center gap-2 group transition-colors">
+                  <Link to={s.path} className="text-sm text-gray-600 hover:text-[#500000] flex items-center gap-2 group transition-colors">
                     <span className="text-base leading-none flex-shrink-0">{s.flag}</span>
                     {s.label}
                   </Link>
@@ -202,12 +204,12 @@ export function Footer() {
         <div className="max-w-7xl mx-auto px-4 py-12">
           <div className="flex flex-col items-center text-center mb-8">
             <h4 className="text-gray-900 font-bold text-sm uppercase tracking-[0.2em] mb-2">We With This Universities</h4>
-            <div className="w-12 h-0.5 rounded-full" style={{ backgroundColor: "#7B1F2E" }} />
+            <div className="w-12 h-0.5 rounded-full" style={{ backgroundColor: "#500000" }} />
             <p className="text-gray-400 text-xs mt-3 max-w-lg italic">Officially connected with top-ranked universities globally to bring you exclusive scholarship opportunities.</p>
           </div>
           <div className="flex justify-center">
             <img 
-              src="/universities.png" 
+              src="/universities.webp"
               alt="Partner Universities" 
               className="w-full h-auto max-w-5xl transition-all duration-700 hover:scale-[1.02] cursor-default"
             />
@@ -221,8 +223,8 @@ export function Footer() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="flex-shrink-0">
               <div className="flex items-center gap-2 mb-1">
-                <Shield size={16} className="text-[#7B1F2E]" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7B1F2E]">Verified Security</span>
+                <Shield size={16} className="text-[#500000]" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#500000]">Verified Security</span>
               </div>
               <h4 className="text-gray-900 font-extrabold text-lg">Secure Payments</h4>
               <p className="text-gray-400 text-xs mt-1">Global & Local Payment Options</p>
@@ -230,15 +232,15 @@ export function Footer() {
             
             <div className="flex flex-wrap justify-center md:justify-end gap-4 md:gap-6 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-700">
               {[
-                { name: "Visa", src: "/payment/Visa-Logo.png" },
-                { name: "Mastercard", src: "/payment/mastercard-featured-image-1080x628.jpg" },
-                { name: "Amex", src: "/payment/amex.jpg" },
+                { name: "Visa", src: "/payment/Visa-Logo.webp" },
+                { name: "Mastercard", src: "/payment/mastercard-featured-image-1080x628.webp" },
+                { name: "Amex", src: "/payment/amex.webp" },
                 { name: "Payoneer", src: "/payment/payoneer-logo-payoneer-icon-transparent-free-png.webp" },
                 { name: "Google Pay", src: "/payment/GooglePayLogo.width-500.format-webp.webp" },
-                { name: "Redot Pay", src: "/payment/redot pay.png" },
-                { name: "Bkash", src: "/payment/Bkash.jpg" },
-                { name: "Nagad", src: "/payment/Nagad.jpg" },
-                { name: "Rocket", src: "/payment/Rocket.png" },
+                { name: "Redot Pay", src: "/payment/redot pay.webp" },
+                { name: "Bkash", src: "/payment/Bkash.webp" },
+                { name: "Nagad", src: "/payment/Nagad.webp" },
+                { name: "Rocket", src: "/payment/Rocket.webp" },
               ].map(p => (
                 <div key={p.name} className="h-6 md:h-8 w-auto flex items-center justify-center grayscale hover:grayscale-0 transition-all duration-300">
                   <img 
@@ -257,15 +259,17 @@ export function Footer() {
       <div className="border-t" style={{ borderColor: "#f3f4f6" }}>
         <div className="max-w-7xl mx-auto px-4 py-5 flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-gray-400 text-xs">
-            <Shield size={12} style={{ color: "#7B1F2E" }} />
+            <Shield size={12} style={{ color: "#500000" }} />
             <span>© 2026 RizQara Global Education. All rights reserved.</span>
           </div>
-          <div className="flex items-center gap-4 text-xs text-gray-400">
-            <Link to="/privacy-policy" className="hover:text-[#7B1F2E] transition-colors">Privacy Policy</Link>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-gray-400">
+            <Link to="/privacy-policy" className="hover:text-[#500000] transition-colors">Privacy Policy</Link>
             <span className="opacity-30">|</span>
-            <Link to="/terms-conditions" className="hover:text-[#7B1F2E] transition-colors">Terms & Conditions</Link>
+            <Link to="/terms-conditions" className="hover:text-[#500000] transition-colors">Terms & Conditions</Link>
             <span className="opacity-30">|</span>
-            <Link to="/refund-policy" className="hover:text-[#7B1F2E] transition-colors">Refund Policy</Link>
+            <Link to="/refund-policy" className="hover:text-[#500000] transition-colors">Refund Policy</Link>
+            <span className="opacity-30">|</span>
+            <Link to="/photo-credits" className="hover:text-[#500000] transition-colors">Photo Credits</Link>
           </div>
         </div>
       </div>

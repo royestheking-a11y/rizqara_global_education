@@ -1,3 +1,6 @@
+import { DEFAULT_SCHOLARSHIP_IMAGE } from "../data/defaults";
+import { OptimizedImage } from "../components/OptimizedImage";
+import { MobileDashboardNav } from "../components/layout/MobileDashboardNav";
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import {
@@ -12,14 +15,17 @@ import { useAuth } from "../hooks/useAuth";
 import { TableSkeleton, DashboardSkeleton, GenericGridSkeleton } from "../components/ui/PremiumSkeletons";
 import { Skeleton } from "../components/ui/skeleton";
 import ManualApplicationManagement from "../components/admin/ManualApplicationManagement";
+import { resetSiteSettings } from "../hooks/useSiteSettings";
 
 
 // === UTILITIES ===
 import { api } from "../services/api";
+import { parseVideoUrl } from "../services/video";
 
-function ImageUpload({ value, onChange, label = "Upload Image" }: { value: string, onChange: (val: string) => void, label?: string }) {
+function ImageUpload({ value, onChange, label = "Upload Image", hint = "Choose a high-quality image. Recommended size: 1200x600px for carousel." }: { value: string, onChange: (val: string) => void, label?: string, hint?: string }) {
   const [preview, setPreview] = useState(value);
   const [uploading, setUploading] = useState(false);
+  useEffect(() => { setPreview(value); }, [value]);
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -41,35 +47,38 @@ function ImageUpload({ value, onChange, label = "Upload Image" }: { value: strin
     <div className="space-y-2">
       <label className="text-xs font-bold text-gray-500 uppercase block tracking-wider">{label}</label>
       <div className="flex items-center gap-5 p-4 border border-gray-100 rounded-2xl bg-gray-50/50">
-        <div className="w-24 h-24 rounded-xl border-2 border-dashed border-gray-200 overflow-hidden flex items-center justify-center bg-white flex-shrink-0 relative group shadow-inner transition-all hover:border-[#7B1F2E50]">
+        <div className="w-24 h-24 rounded-xl border-2 border-dashed border-gray-200 overflow-hidden flex items-center justify-center bg-white flex-shrink-0 relative group shadow-inner transition-all hover:border-[#50000050]">
           {preview ? (
             <>
-              <img src={preview} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="Preview" />
-              <div className="absolute inset-0 bg-[#7B1F2E]/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col items-center justify-center gap-1">
+              <OptimizedImage src={preview} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="Preview" />
+              <div className="absolute inset-0 bg-[#500000]/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col items-center justify-center gap-1">
                 <Edit size={16} className="text-white" />
                 <span className="text-[10px] text-white font-bold uppercase">Change</span>
               </div>
             </>
           ) : (
-            <div className="flex flex-col items-center gap-1 text-gray-400 group-hover:text-[#7B1F2E] transition-colors">
+            <div className="flex flex-col items-center gap-1 text-gray-400 group-hover:text-[#500000] transition-colors">
               <Plus size={24} />
               <span className="text-[10px] font-bold uppercase">Add</span>
             </div>
           )}
           {uploading && (
             <div className="absolute inset-0 bg-white/90 backdrop-blur-sm flex items-center justify-center">
-              <div className="w-6 h-6 border-2 border-[#7B1F2E] border-t-transparent rounded-full animate-spin" />
+              <div className="w-6 h-6 border-2 border-[#500000] border-t-transparent rounded-full animate-spin" />
             </div>
           )}
         </div>
         <div className="flex-1">
           <h4 className="text-sm font-bold text-gray-800 mb-1">Select an image</h4>
-          <p className="text-xs text-gray-500 mb-3 leading-relaxed">Choose a high-quality image. Recommended size: 1200x600px for carousel.</p>
+          <p className="text-xs text-gray-500 mb-3 leading-relaxed">{hint}</p>
           <input type="file" accept="image/*" onChange={handleFile} className="hidden" id={`upload-${label}`} />
-          <label htmlFor={`upload-${label}`} className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-700 cursor-pointer hover:shadow-md hover:border-[#7B1F2E30] transition-all active:scale-95 group">
+          <label htmlFor={`upload-${label}`} className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-700 cursor-pointer hover:shadow-md hover:border-[#50000030] transition-all active:scale-95 group">
             <Plus size={14} className="group-hover:rotate-90 transition-transform" />
             Upload File
           </label>
+          {preview && (
+            <button type="button" onClick={() => { setPreview(""); onChange(""); }} className="ml-2 text-xs font-semibold text-red-500 hover:underline">Remove</button>
+          )}
         </div>
       </div>
     </div>
@@ -83,7 +92,7 @@ function Toast({ message, type = "success", onClose }: { message: string, type?:
   }, [onClose]);
 
   return (
-    <div className={`fixed bottom-6 right-6 z-[100] px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-5 duration-300 ${type === "success" ? "bg-gray-900 text-white" : "bg-red-600 text-white"}`}>
+    <div className={`mobile-dashboard-toast fixed bottom-6 right-6 z-[100] px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-5 duration-300 ${type === "success" ? "bg-gray-900 text-white" : "bg-red-600 text-white"}`}>
       {type === "success" ? <CheckCircle size={18} className="text-green-400" /> : <AlertCircle size={18} />}
       <span className="text-sm font-medium">{message}</span>
       <button onClick={onClose} className="ml-2 opacity-50 hover:opacity-100"><X size={14} /></button>
@@ -100,7 +109,8 @@ const navItems = [
   { id: "manual-applications", label: "Manual Applications", icon: <MessageCircle size={15} /> },
   { id: "notices", label: "Notices", icon: <Bell size={15} /> },
   { id: "blog", label: "Blog", icon: <BookOpen size={15} /> },
-  { id: "testimonials", label: "Testimonials", icon: <Star size={15} /> },
+  { id: "testimonials", label: "Success Stories", icon: <Star size={15} /> },
+  { id: "team", label: "Team & Office", icon: <UserCheck size={15} /> },
   { id: "faq", label: "FAQ", icon: <HelpCircle size={15} /> },
   { id: "analytics", label: "Analytics", icon: <BarChart3 size={15} /> },
   { id: "payments", label: "Payments", icon: <DollarSign size={15} /> },
@@ -109,13 +119,19 @@ const navItems = [
   { id: "messages", label: "Messages", icon: <MessageSquare size={15} /> },
 ];
 
+const mobileTabs = [
+  { id: "overview", label: "Home" },
+  { id: "students", label: "Students" },
+  { id: "applications", label: "Applications" },
+  { id: "messages", label: "Messages" },
+];
+
 export default function AdminDashboard() {
   const { user, isLoggedIn, isAdmin, logout, loading } = useAuth();
   const navigate = useNavigate();
   const { tab } = useParams();
   const activeTab = tab || "overview";
   const setActiveTab = (t: string) => navigate(`/admin/${t}`);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [toasts, setToasts] = useState<any[]>([]);
   const [appFilter, setAppFilter] = useState<string | null>(null);
 
@@ -148,6 +164,7 @@ export default function AdminDashboard() {
       case "notices": return <NoticeManagement showToast={showToast} />;
       case "blog": return <BlogManagement showToast={showToast} />;
       case "testimonials": return <TestimonialManagement showToast={showToast} />;
+      case "team": return <TeamOfficeManagement showToast={showToast} />;
       case "faq": return <FAQManagement showToast={showToast} />;
       case "analytics": return <Analytics />;
       case "payments": return <PaymentManagement showToast={showToast} />;
@@ -159,10 +176,10 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen flex" style={{ backgroundColor: "#F3F4F6" }}>
+    <div className="min-h-screen flex" style={{ backgroundColor: "#FCF9FA" }}>
       {/* Sidebar */}
-      <div className={`${sidebarOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 fixed lg:relative z-40 w-72 flex-shrink-0 bg-white h-full min-h-screen shadow-lg border-r border-gray-100 transition-transform duration-200 flex flex-col`}>
-        <div className="p-4 border-b border-gray-100" style={{ background: "linear-gradient(135deg, #7B1F2E, #3D0F17)" }}>
+      <aside className="hidden w-72 shrink-0 flex-col border-r border-[#EADBE0] bg-white shadow-lg lg:flex">
+        <div className="p-4 border-b border-gray-100" style={{ background: "linear-gradient(135deg, #500000, #39000D)" }}>
           <div className="flex items-center gap-2 mb-3">
             <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><Shield size={14} color="white" /></div>
             <div>
@@ -178,10 +195,10 @@ export default function AdminDashboard() {
             {navItems.map(item => (
               <button
                 key={item.id}
-                onClick={() => { setActiveTab(item.id); setSidebarOpen(false); }}
+                onClick={() => setActiveTab(item.id)}
                 className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                   activeTab === item.id 
-                    ? "bg-[#7B1F2E] text-white shadow-sm" 
+                    ? "bg-[#500000] text-white shadow-sm"
                     : "text-gray-600 hover:bg-gray-50 active:bg-gray-100"
                 }`}
               >
@@ -197,19 +214,19 @@ export default function AdminDashboard() {
             <LogOut size={15} /> Sign Out
           </button>
         </div>
-      </div>
-
-      {sidebarOpen && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setSidebarOpen(false)} />}
+      </aside>
 
       {/* Main */}
       <div className="flex-1 min-w-0">
-        <div className="bg-white border-b border-gray-200 px-5 py-3.5 flex items-center justify-between sticky top-0 z-20">
+        <MobileDashboardNav
+          role="admin"
+          items={navItems}
+          primary={mobileTabs}
+          activeTab={activeTab}
+          onSignOut={() => { logout(); navigate("/"); }}
+        />
+        <div className="hidden lg:flex bg-white border-b border-gray-200 px-5 py-3.5 items-center justify-between sticky top-0 z-20">
           <div className="flex items-center gap-3">
-            <button className="lg:hidden p-1.5 rounded-md hover:bg-gray-100" onClick={() => setSidebarOpen(true)}>
-              <div className="w-4 h-0.5 bg-gray-600 mb-1"></div>
-              <div className="w-4 h-0.5 bg-gray-600 mb-1"></div>
-              <div className="w-4 h-0.5 bg-gray-600"></div>
-            </button>
             <div>
               <h1 className="font-bold text-gray-900 text-sm">{navItems.find(n => n.id === activeTab)?.label}</h1>
               <p className="text-xs text-gray-500">RizQara Admin Panel</p>
@@ -217,11 +234,11 @@ export default function AdminDashboard() {
           </div>
           <div className="flex items-center gap-2">
             <Link to="/" target="_blank" className="text-xs px-3 py-1.5 rounded-lg border font-medium text-gray-600 hover:bg-gray-50"><Globe size={12} className="inline mr-1" />View Site</Link>
-            <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style={{ backgroundColor: "#7B1F2E" }}>A</div>
+            <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style={{ backgroundColor: "#500000" }}>A</div>
           </div>
         </div>
 
-        <div className="p-5 lg:p-7">
+        <div className="mobile-dashboard-content lg:p-7">
           {renderContent()}
         </div>
       </div>
@@ -264,14 +281,14 @@ function AdminOverview() {
   if (loading) return <DashboardSkeleton />;
 
   const stats = [
-    { label: "Total Students", value: statsData?.totalStudents?.toString() || "0", change: "Registered Accounts", icon: <Users size={20} />, color: "#7B1F2E" },
-    { label: "Active Applications", value: statsData?.activeApplications?.toString() || "0", change: "In Progress", icon: <ClipboardList size={20} />, color: "#7B1F2E" },
-    { label: "Open Scholarships", value: statsData?.openScholarships?.toString() || "0", change: "Available", icon: <GraduationCap size={20} />, color: "#10B981" },
-    { label: "New Leads", value: statsData?.newLeads?.toString() || "0", change: "Unread Messages", icon: <MessageSquare size={20} />, color: "#3B82F6" },
-    { label: "Pending Documents", value: statsData?.pendingDocuments?.toString() || "0", change: "Awaiting Review", icon: <FileText size={20} />, color: "#EF4444" },
-    { label: "Total Earn", value: statsData?.totalRevenue || "$0", change: "Gross Revenues", icon: <DollarSign size={20} />, color: "#8B5CF6" },
-    { label: "Total Expense", value: statsData?.totalExpense || "$0", change: "Manually Added", icon: <TrendingDown size={20} />, color: "#EF4444" },
-    { label: "Total Profit", value: statsData?.totalProfit || "$0", change: "Net Profits", icon: <TrendingUp size={20} />, color: "#10B981" },
+    { label: "Total Students", value: statsData?.totalStudents?.toString() || "0", change: "Registered Accounts", icon: <Users size={20} />, color: "#500000" },
+    { label: "Active Applications", value: statsData?.activeApplications?.toString() || "0", change: "In Progress", icon: <ClipboardList size={20} />, color: "#500000" },
+    { label: "Open Scholarships", value: statsData?.openScholarships?.toString() || "0", change: "Available", icon: <GraduationCap size={20} />, color: "#783B55" },
+    { label: "New Leads", value: statsData?.newLeads?.toString() || "0", change: "Unread Messages", icon: <MessageSquare size={20} />, color: "#783B55" },
+    { label: "Pending Documents", value: statsData?.pendingDocuments?.toString() || "0", change: "Awaiting Review", icon: <FileText size={20} />, color: "#783B55" },
+    { label: "Total Earn", value: statsData?.totalRevenue || "$0", change: "Gross Revenues", icon: <DollarSign size={20} />, color: "#783B55" },
+    { label: "Total Expense", value: statsData?.totalExpense || "$0", change: "Manually Added", icon: <TrendingDown size={20} />, color: "#783B55" },
+    { label: "Total Profit", value: statsData?.totalProfit || "$0", change: "Net Profits", icon: <TrendingUp size={20} />, color: "#783B55" },
   ];
 
   return (
@@ -279,7 +296,7 @@ function AdminOverview() {
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-4">
         {stats.map((s, i) => (
-          <div key={i} className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 transition-all hover:shadow-md">
+          <div key={i} className="brand-card-surface rounded-xl p-4 shadow-sm border border-brand-card-edge transition-all hover:shadow-md">
             <div className="mb-2" style={{ color: s.color }}>{s.icon}</div>
             <div className="text-xl font-black mb-0.5" style={{ color: s.color }}>{s.value}</div>
             <div className="text-xs text-gray-600 font-medium">{s.label}</div>
@@ -292,14 +309,14 @@ function AdminOverview() {
       <div className="grid md:grid-cols-2 gap-4">
         
         {/* Standard Platform Stats */}
-        <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex items-center justify-between transition-all hover:shadow-md">
+        <div className="brand-card-surface rounded-xl p-5 shadow-sm border border-brand-card-edge flex items-center justify-between transition-all hover:shadow-md">
           <div className="space-y-1">
             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">Standard Platform Stats</span>
             <h4 className="text-sm font-black text-gray-800">Online Registered Applications</h4>
             <div className="flex gap-6 pt-1.5">
               <div>
                 <p className="text-[10px] text-gray-500 uppercase font-semibold">Applications</p>
-                <p className="text-base font-black text-[#7B1F2E]">{statsData?.normalApplicationsCount || 0}</p>
+                <p className="text-base font-black text-[#500000]">{statsData?.normalApplicationsCount || 0}</p>
               </div>
               <div>
                 <p className="text-[10px] text-gray-500 uppercase font-semibold">Online Revenue</p>
@@ -315,18 +332,18 @@ function AdminOverview() {
               </div>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-full bg-[#7B1F2E]/5 text-[#7B1F2E] flex items-center justify-center font-bold text-xs uppercase">Online</div>
+          <div className="w-10 h-10 rounded-full bg-[#500000]/5 text-[#500000] flex items-center justify-center font-bold text-xs uppercase">Online</div>
         </div>
 
         {/* WhatsApp Manual Stats */}
-        <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex items-center justify-between transition-all hover:shadow-md">
+        <div className="brand-card-surface rounded-xl p-5 shadow-sm border border-brand-card-edge flex items-center justify-between transition-all hover:shadow-md">
           <div className="space-y-1">
             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">WhatsApp / Offline Stats</span>
             <h4 className="text-sm font-black text-gray-800">WhatsApp Manual Applications</h4>
             <div className="flex gap-6 pt-1.5">
               <div>
                 <p className="text-[10px] text-gray-500 uppercase font-semibold">Applications</p>
-                <p className="text-base font-black text-[#7B1F2E]">{statsData?.manualApplicationsCount || 0}</p>
+                <p className="text-base font-black text-[#500000]">{statsData?.manualApplicationsCount || 0}</p>
               </div>
               <div>
                 <p className="text-[10px] text-gray-500 uppercase font-semibold">Manual Revenue</p>
@@ -355,8 +372,8 @@ function AdminOverview() {
           { label: "Review Documents", icon: <FileText size={20} />, action: "applications" },
           { label: "Add Blog Post", icon: <Edit size={20} />, action: "blog" },
         ].map((qa, i) => (
-          <button key={i} className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition text-left flex items-center gap-3">
-            <span className="text-[#7B1F2E]">{qa.icon}</span>
+          <button key={i} className="brand-card-surface rounded-xl p-4 shadow-sm border border-brand-card-edge hover:shadow-md transition text-left flex items-center gap-3">
+            <span className="text-[#500000]">{qa.icon}</span>
             <span className="font-semibold text-gray-800 text-sm">{qa.label}</span>
           </button>
         ))}
@@ -364,7 +381,7 @@ function AdminOverview() {
 
       {/* Recent Activity */}
       <div className="grid lg:grid-cols-2 gap-5">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div className="brand-card-surface rounded-xl shadow-sm border border-brand-card-edge p-5">
           <h3 className="font-bold text-gray-900 mb-4">Recent Applications</h3>
           <div className="space-y-3">
             {appsList.slice(0, 5).map((a, i) => (
@@ -377,7 +394,7 @@ function AdminOverview() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#7B1F2E12] text-[#7B1F2E] font-bold">{a.status}</span>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#50000012] text-[#500000] font-bold">{a.status}</span>
                   <div className="text-[10px] text-gray-400 mt-0.5">{new Date(a.createdAt).toLocaleDateString()}</div>
                 </div>
               </div>
@@ -386,7 +403,7 @@ function AdminOverview() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div className="brand-card-surface rounded-xl shadow-sm border border-brand-card-edge p-5">
           <h3 className="font-bold text-gray-900 mb-4">Closing Soon Scholarships</h3>
           <div className="space-y-3">
             {scholarshipList.filter(s => s.daysLeft && s.daysLeft < 30).slice(0, 5).map((s, i) => (
@@ -486,17 +503,17 @@ function ScholarshipManagement({ showToast }: any) {
           </div>
           <button 
             onClick={() => setShowModal(true)} 
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#7B1F2E] text-white text-sm rounded-lg font-medium transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#7B1F2E30]"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#500000] text-white text-sm rounded-lg font-medium transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#50000030]"
           >
             <Plus size={14} /> Add Scholarship
           </button>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="brand-card-surface rounded-xl shadow-sm border border-brand-card-edge overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead style={{ backgroundColor: "#FDF8F5" }}>
+            <thead style={{ backgroundColor: "#FDF5F7" }}>
               <tr>
                 {["Scholarship", "Country", "Degree", "Funding", "Status", "Deadline", "Actions"].map(h => (
                   <th key={h} className="text-left px-4 py-3 font-semibold text-gray-600 text-xs">{h}</th>
@@ -525,7 +542,7 @@ function ScholarshipManagement({ showToast }: any) {
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1">
                       <Link to={`/scholarships/${s.slug || s._id || s.id}`} className="p-1.5 rounded hover:bg-gray-100 text-blue-500"><Eye size={13} /></Link>
-                      <button onClick={() => { setEditItem(s); setForm({ name: s.name, slug: s.slug || "", country: s.country, degree: s.degree.join(", "), fundingType: s.fundingType, status: s.status, ieltsRequired: s.ieltsRequired, deadline: s.deadline, university: s.university, description: s.description }); setShowModal(true); }} className="p-1.5 rounded hover:bg-gray-100 text-gray-500"><Edit size={13} /></button>
+                      <button onClick={() => { setEditItem(s); setForm({ name: s.name, slug: s.slug || "", country: s.country, degree: s.degree.join(", "), fundingType: s.fundingType, status: s.status, ieltsRequired: s.ieltsRequired, deadline: s.deadline, university: s.university, description: s.description, officialLink: s.officialLink || "", lastVerified: s.lastVerified || "" }); setShowModal(true); }} className="p-1.5 rounded hover:bg-gray-100 text-gray-500"><Edit size={13} /></button>
                       <button onClick={() => handleDelete(s._id || s.id)} className="p-1.5 rounded hover:bg-gray-100 text-red-500"><Trash2 size={13} /></button>
                     </div>
                   </td>
@@ -552,12 +569,21 @@ function ScholarshipManagement({ showToast }: any) {
                 { label: "University", key: "university", type: "text" },
                 { label: "Degree Level(s)", key: "degree", type: "text", placeholder: "Bachelor, Master's, PhD" },
                 { label: "Deadline", key: "deadline", type: "text", placeholder: "e.g., 2027-02-28" },
+                { label: "Official website", key: "officialLink", type: "url", placeholder: "https://…" },
               ].map(f => (
                 <div key={f.key}>
                   <label className="text-xs text-gray-500 mb-1 block">{f.label}</label>
                   <input type={f.type} value={form[f.key] || ""} onChange={e => setForm((p: any) => ({ ...p, [f.key]: e.target.value }))} placeholder={f.placeholder} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none" />
                 </div>
               ))}
+              <div>
+                <label className="text-xs text-gray-500 mb-1 block">Last verified against the official source</label>
+                <div className="flex gap-2">
+                  <input type="date" value={form.lastVerified || ""} onChange={e => setForm((p: any) => ({ ...p, lastVerified: e.target.value }))} className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none" />
+                  <button type="button" onClick={() => setForm((p: any) => ({ ...p, lastVerified: new Date().toISOString().slice(0, 10) }))} className="px-3 py-2 rounded-lg text-xs font-semibold border border-[#500000]/20 text-[#500000] hover:bg-[#500000]/5">Verified today</button>
+                </div>
+                <p className="text-[11px] text-gray-400 mt-1">Shown to students as "Verified on …". Update it whenever you re-check the details.</p>
+              </div>
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">Funding Type</label>
                 <select value={form.fundingType} onChange={e => setForm((p: any) => ({ ...p, fundingType: e.target.value }))} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none bg-white">
@@ -582,7 +608,7 @@ function ScholarshipManagement({ showToast }: any) {
             <div className="flex gap-2 mt-5">
               <button 
                 onClick={handleSave} 
-                className="flex-1 py-2.5 bg-[#7B1F2E] text-white rounded-lg font-semibold text-sm transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#7B1F2E30]"
+                className="flex-1 py-2.5 bg-[#500000] text-white rounded-lg font-semibold text-sm transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#50000030]"
               >
                 {editItem ? "Update" : "Add Scholarship"}
               </button>
@@ -662,9 +688,9 @@ function StudentManagement({ showToast, setActiveTab, setAppFilter }: any) {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="brand-card-surface rounded-xl shadow-sm border border-brand-card-edge overflow-hidden">
         <table className="w-full text-sm">
-          <thead style={{ backgroundColor: "#FDF8F5" }}>
+          <thead style={{ backgroundColor: "#FDF5F7" }}>
             <tr>
               {["Student", "Target Country", "Degree", "GPA", "IELTS", "Applications", "Status", "Actions"].map(h => (
                 <th key={h} className="text-left px-4 py-3 font-semibold text-gray-600 text-xs">{h}</th>
@@ -676,7 +702,7 @@ function StudentManagement({ showToast, setActiveTab, setAppFilter }: any) {
               <tr key={s._id || s.id || i} className="border-t border-gray-50 hover:bg-gray-50 transition">
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold" style={{ backgroundColor: "#7B1F2E" }}>{s.name?.charAt(0)}</div>
+                    <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold" style={{ backgroundColor: "#500000" }}>{s.name?.charAt(0)}</div>
                     <div>
                       <div className="font-medium text-gray-900 text-xs">{s.name}</div>
                       <div className="text-xs text-gray-400">{s.email}</div>
@@ -685,7 +711,7 @@ function StudentManagement({ showToast, setActiveTab, setAppFilter }: any) {
                 </td>
                 <td className="px-4 py-3 text-xs text-gray-600">{s.targetCountry}</td>
                 <td className="px-4 py-3 text-xs text-gray-600">{s.targetDegree}</td>
-                <td className="px-4 py-3 text-xs font-semibold" style={{ color: "#7B1F2E" }}>{s.gpa}</td>
+                <td className="px-4 py-3 text-xs font-semibold" style={{ color: "#500000" }}>{s.gpa}</td>
                 <td className="px-4 py-3 text-xs text-gray-600">{s.ieltsStatus}</td>
                 <td className="px-4 py-3 text-xs text-gray-600">{s.applications?.length || 0}</td>
                 <td className="px-4 py-3">
@@ -708,13 +734,13 @@ function StudentManagement({ showToast, setActiveTab, setAppFilter }: any) {
       {viewItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            <div className="relative h-24 bg-gradient-to-r from-[#7B1F2E] to-[#3D0F17]">
+            <div className="relative h-24 bg-gradient-to-r from-[#500000] to-[#39000D]">
               <button onClick={() => setViewItem(null)} className="absolute top-4 right-4 p-2 bg-black/20 hover:bg-black/40 text-white rounded-full transition-colors"><X size={18} /></button>
             </div>
             <div className="px-8 pb-8">
               <div className="relative -mt-12 mb-4 flex justify-between items-end">
                 <div className="w-24 h-24 rounded-2xl bg-white p-1 shadow-xl">
-                  <div className="w-full h-full rounded-xl flex items-center justify-center text-white text-3xl font-black" style={{ backgroundColor: "#7B1F2E" }}>{viewItem.name?.charAt(0)}</div>
+                  <div className="w-full h-full rounded-xl flex items-center justify-center text-white text-3xl font-black" style={{ backgroundColor: "#500000" }}>{viewItem.name?.charAt(0)}</div>
                 </div>
                 <div className="flex gap-2 pb-2">
                   <span className="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold uppercase tracking-wider">Active</span>
@@ -741,7 +767,7 @@ function StudentManagement({ showToast, setActiveTab, setAppFilter }: any) {
                 ].map((item, idx) => (
                   <div key={idx} className="bg-gray-50 p-3 rounded-2xl border border-gray-100">
                     <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 flex items-center gap-1.5">
-                      <span className="text-[#7B1F2E]">{item.icon}</span> {item.label}
+                      <span className="text-[#500000]">{item.icon}</span> {item.label}
                     </div>
                     <div className="text-xs font-bold text-gray-800 truncate">{item.value || "N/A"}</div>
                   </div>
@@ -750,9 +776,9 @@ function StudentManagement({ showToast, setActiveTab, setAppFilter }: any) {
 
               {/* Uploaded Documents Section */}
               <div className="mb-8">
-                <div className="flex items-center justify-between mb-4 border-l-4 border-[#7B1F2E] pl-3">
+                <div className="flex items-center justify-between mb-4 border-l-4 border-[#500000] pl-3">
                   <h4 className="flex items-center gap-2 font-black text-gray-900 text-sm">
-                    <Paperclip size={16} className="text-[#7B1F2E]" /> Verification Documents
+                    <Paperclip size={16} className="text-[#500000]" /> Verification Documents
                   </h4>
                   {viewItem.documents && Object.keys(viewItem.documents).length > 0 && (
                     <button 
@@ -767,7 +793,7 @@ function StudentManagement({ showToast, setActiveTab, setAppFilter }: any) {
                           document.body.removeChild(link);
                         });
                       }}
-                      className="text-[10px] font-bold text-white bg-[#7B1F2E] px-2 py-1 rounded-lg flex items-center gap-1 hover:opacity-90 shadow-sm"
+                      className="text-[10px] font-bold text-white bg-[#500000] px-2 py-1 rounded-lg flex items-center gap-1 hover:opacity-90 shadow-sm"
                     >
                       <Download size={10} /> Download All
                     </button>
@@ -778,7 +804,7 @@ function StudentManagement({ showToast, setActiveTab, setAppFilter }: any) {
                     Object.entries(viewItem.documents).map(([key, url]: any) => (
                       <div key={key} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100 hover:bg-white hover:shadow-sm transition-all group">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-[#7B1F2E10] text-[#7B1F2E] flex items-center justify-center">
+                          <div className="w-8 h-8 rounded-lg bg-[#50000010] text-[#500000] flex items-center justify-center">
                             <FileText size={14} />
                           </div>
                           <div>
@@ -787,8 +813,8 @@ function StudentManagement({ showToast, setActiveTab, setAppFilter }: any) {
                           </div>
                         </div>
                         <div className="flex items-center gap-1">
-                          <a href={url} target="_blank" rel="noreferrer" className="p-1.5 bg-white text-[#7B1F2E] rounded-lg border border-gray-100 hover:border-[#7B1F2E] transition-colors"><Eye size={12} /></a>
-                          <a href={url} download className="p-1.5 bg-[#7B1F2E] text-white rounded-lg hover:opacity-90 transition-colors shadow-sm"><Download size={12} /></a>
+                          <a href={url} target="_blank" rel="noreferrer" className="p-1.5 bg-white text-[#500000] rounded-lg border border-gray-100 hover:border-[#500000] transition-colors"><Eye size={12} /></a>
+                          <a href={url} download className="p-1.5 bg-[#500000] text-white rounded-lg hover:opacity-90 transition-colors shadow-sm"><Download size={12} /></a>
                         </div>
                       </div>
                     ))
@@ -803,10 +829,10 @@ function StudentManagement({ showToast, setActiveTab, setAppFilter }: any) {
               <div className="space-y-4">
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="font-bold text-gray-900 text-sm">Profile Completion</h4>
-                  <span className="text-xs font-bold text-[#7B1F2E]">{viewItem.profileCompletion || 0}%</span>
+                  <span className="text-xs font-bold text-[#500000]">{viewItem.profileCompletion || 0}%</span>
                 </div>
                 <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#7B1F2E] rounded-full transition-all duration-1000" style={{ width: `${viewItem.profileCompletion || 0}%` }} />
+                  <div className="h-full bg-[#500000] rounded-full transition-all duration-1000" style={{ width: `${viewItem.profileCompletion || 0}%` }} />
                 </div>
                 <div className="flex items-center gap-2 pt-4">
                   <button 
@@ -815,7 +841,7 @@ function StudentManagement({ showToast, setActiveTab, setAppFilter }: any) {
                       setActiveTab("applications");
                       setViewItem(null);
                     }}
-                    className="flex-1 py-3 bg-[#7B1F2E] text-white rounded-xl font-bold text-sm shadow-lg shadow-[#7B1F2E40] hover:opacity-90 active:scale-[0.98] transition-all"
+                    className="flex-1 py-3 bg-[#500000] text-white rounded-xl font-bold text-sm shadow-lg shadow-[#50000040] hover:opacity-90 active:scale-[0.98] transition-all"
                   >
                     View Applications
                   </button>
@@ -850,7 +876,7 @@ function StudentManagement({ showToast, setActiveTab, setAppFilter }: any) {
               ))}
             </div>
             <div className="flex gap-2 mt-5">
-              <button onClick={handleSave} className="flex-1 py-2.5 text-white rounded-lg font-semibold text-sm" style={{ backgroundColor: "#7B1F2E" }}>Update Student</button>
+              <button onClick={handleSave} className="flex-1 py-2.5 text-white rounded-lg font-semibold text-sm" style={{ backgroundColor: "#500000" }}>Update Student</button>
               <button onClick={() => { setShowModal(false); setEditItem(null); }} className="flex-1 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-600">Cancel</button>
             </div>
           </div>
@@ -911,13 +937,13 @@ function ApplicationManagement({ showToast, filter, setFilter }: any) {
       <div className="flex justify-between items-center">
         <h2 className="font-bold text-gray-900">Application Management {filter && `(Filtered: ${filter})`}</h2>
         {filter && (
-          <button onClick={() => setFilter(null)} className="text-xs text-[#7B1F2E] font-bold hover:underline">Clear Filter</button>
+          <button onClick={() => setFilter(null)} className="text-xs text-[#500000] font-bold hover:underline">Clear Filter</button>
         )}
       </div>
 
       <div className="space-y-4">
         {filteredApps.map(app => (
-          <div key={app._id || app.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+          <div key={app._id || app.id} className="brand-card-surface rounded-xl shadow-sm border border-brand-card-edge p-5">
             <div className="flex flex-col sm:flex-row items-start justify-between gap-4 mb-4">
               <div>
                 <div className="flex items-center gap-2 mb-1">
@@ -953,10 +979,10 @@ function ApplicationManagement({ showToast, filter, setFilter }: any) {
             <div>
               <div className="flex justify-between text-xs mb-1">
                 <span className="text-gray-500">Progress</span>
-                <span style={{ color: "#7B1F2E" }}>{app.progress}%</span>
+                <span style={{ color: "#500000" }}>{app.progress}%</span>
               </div>
               <div className="h-2 bg-gray-100 rounded-full">
-                <div className="h-full rounded-full" style={{ width: `${app.progress}%`, backgroundColor: "#7B1F2E" }} />
+                <div className="h-full rounded-full" style={{ width: `${app.progress}%`, backgroundColor: "#500000" }} />
               </div>
             </div>
           </div>
@@ -968,7 +994,7 @@ function ApplicationManagement({ showToast, filter, setFilter }: any) {
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
           <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full my-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
-            <div className="relative h-28 bg-gradient-to-r from-[#7B1F2E] to-[#3D0F17] p-6 flex items-end">
+            <div className="relative h-28 bg-gradient-to-r from-[#500000] to-[#39000D] p-6 flex items-end">
               <button 
                 onClick={() => setSelectedApp(null)} 
                 className="absolute top-4 right-4 p-2 bg-black/20 hover:bg-black/40 text-white rounded-full transition-colors"
@@ -977,7 +1003,7 @@ function ApplicationManagement({ showToast, filter, setFilter }: any) {
               </button>
               <div className="flex items-center gap-4">
                 <div className="w-16 h-16 rounded-2xl bg-white p-1 shadow-lg">
-                  <div className="w-full h-full rounded-xl flex items-center justify-center text-white text-2xl font-black" style={{ backgroundColor: "#7B1F2E" }}>
+                  <div className="w-full h-full rounded-xl flex items-center justify-center text-white text-2xl font-black" style={{ backgroundColor: "#500000" }}>
                     {selectedApp.student?.name?.charAt(0)}
                   </div>
                 </div>
@@ -1001,17 +1027,17 @@ function ApplicationManagement({ showToast, filter, setFilter }: any) {
                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Completion</p>
                   <div className="flex items-center gap-3">
                     <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-[#7B1F2E] rounded-full" style={{ width: `${selectedApp.progress}%` }} />
+                      <div className="h-full bg-[#500000] rounded-full" style={{ width: `${selectedApp.progress}%` }} />
                     </div>
-                    <span className="text-xs font-black text-[#7B1F2E]">{selectedApp.progress}%</span>
+                    <span className="text-xs font-black text-[#500000]">{selectedApp.progress}%</span>
                   </div>
                 </div>
               </div>
 
               {/* Student Profile Info */}
               <div className="mb-8">
-                <h4 className="flex items-center gap-2 font-black text-gray-900 mb-4 text-sm border-l-4 border-[#7B1F2E] pl-3">
-                  <Users size={16} className="text-[#7B1F2E]" /> Student Profile Information
+                <h4 className="flex items-center gap-2 font-black text-gray-900 mb-4 text-sm border-l-4 border-[#500000] pl-3">
+                  <Users size={16} className="text-[#500000]" /> Student Profile Information
                 </h4>
                 <div className="grid grid-cols-2 gap-3">
                   {[
@@ -1025,7 +1051,7 @@ function ApplicationManagement({ showToast, filter, setFilter }: any) {
                     { label: "Budget", value: selectedApp.student?.budget, icon: <DollarSign size={12} /> },
                     { label: "Passport", value: selectedApp.student?.passportStatus, icon: <CheckCircle size={12} /> },
                   ].map((field, idx) => (
-                    <div key={idx} className="p-3 bg-white border border-gray-100 rounded-xl hover:border-[#7B1F2E30] transition-colors">
+                    <div key={idx} className="p-3 brand-card-surface border border-brand-card-edge rounded-xl hover:border-[#50000030] transition-colors">
                       <div className="text-[10px] font-bold text-gray-400 uppercase flex items-center gap-1.5 mb-1">
                         {field.icon} {field.label}
                       </div>
@@ -1037,9 +1063,9 @@ function ApplicationManagement({ showToast, filter, setFilter }: any) {
 
               {/* Uploaded Documents Section */}
               <div>
-                <div className="flex items-center justify-between mb-4 border-l-4 border-[#7B1F2E] pl-3">
+                <div className="flex items-center justify-between mb-4 border-l-4 border-[#500000] pl-3">
                   <h4 className="flex items-center gap-2 font-black text-gray-900 text-sm">
-                    <Paperclip size={16} className="text-[#7B1F2E]" /> Verification Documents
+                    <Paperclip size={16} className="text-[#500000]" /> Verification Documents
                   </h4>
                   {selectedApp.student?.documents && Object.keys(selectedApp.student.documents).length > 1 && (
                     <button 
@@ -1054,7 +1080,7 @@ function ApplicationManagement({ showToast, filter, setFilter }: any) {
                           document.body.removeChild(link);
                         });
                       }}
-                      className="text-[10px] font-bold text-white bg-[#7B1F2E] px-2 py-1 rounded-lg flex items-center gap-1 hover:opacity-90 shadow-sm"
+                      className="text-[10px] font-bold text-white bg-[#500000] px-2 py-1 rounded-lg flex items-center gap-1 hover:opacity-90 shadow-sm"
                     >
                       <Download size={10} /> Download All
                     </button>
@@ -1065,7 +1091,7 @@ function ApplicationManagement({ showToast, filter, setFilter }: any) {
                     Object.entries(selectedApp.student.documents).map(([key, url]: any) => (
                       <div key={key} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100 hover:bg-white hover:shadow-sm transition-all group">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-[#7B1F2E10] text-[#7B1F2E] flex items-center justify-center">
+                          <div className="w-8 h-8 rounded-lg bg-[#50000010] text-[#500000] flex items-center justify-center">
                             <FileText size={14} />
                           </div>
                           <div>
@@ -1078,7 +1104,7 @@ function ApplicationManagement({ showToast, filter, setFilter }: any) {
                             href={url} 
                             target="_blank" 
                             rel="noreferrer"
-                            className="p-2 bg-white text-[#7B1F2E] rounded-lg border border-gray-200 hover:border-[#7B1F2E] transition-colors shadow-sm"
+                            className="p-2 bg-white text-[#500000] rounded-lg border border-gray-200 hover:border-[#500000] transition-colors shadow-sm"
                             title="Preview Document"
                           >
                             <Eye size={14} />
@@ -1086,7 +1112,7 @@ function ApplicationManagement({ showToast, filter, setFilter }: any) {
                           <a 
                             href={url} 
                             download
-                            className="p-2 bg-[#7B1F2E] text-white rounded-lg hover:opacity-90 transition-colors shadow-md shadow-[#7B1F2E20]"
+                            className="p-2 bg-[#500000] text-white rounded-lg hover:opacity-90 transition-colors shadow-md shadow-[#50000020]"
                             title="Download Document"
                           >
                             <Download size={14} />
@@ -1115,7 +1141,7 @@ function ApplicationManagement({ showToast, filter, setFilter }: any) {
                 onClick={() => {
                   window.open(`mailto:${selectedApp.student?.email}?subject=RizQara Application Update: ${selectedApp.scholarship?.name}`, '_blank');
                 }}
-                className="flex-1 py-2.5 text-xs font-bold text-white bg-[#7B1F2E] rounded-xl hover:opacity-90 transition-colors shadow-lg shadow-[#7B1F2E20] flex items-center justify-center gap-2"
+                className="flex-1 py-2.5 text-xs font-bold text-white bg-[#500000] rounded-xl hover:opacity-90 transition-colors shadow-lg shadow-[#50000020] flex items-center justify-center gap-2"
               >
                 <Mail size={14} /> Contact Student
               </button>
@@ -1188,7 +1214,7 @@ function NoticeManagement({ showToast }: any) {
         <h2 className="font-bold text-gray-900">Notice Management</h2>
         <button 
           onClick={() => setShowModal(true)} 
-          className="flex items-center gap-1.5 px-4 py-2 bg-[#7B1F2E] text-white text-sm rounded-lg font-medium transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#7B1F2E30]"
+          className="flex items-center gap-1.5 px-4 py-2 bg-[#500000] text-white text-sm rounded-lg font-medium transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#50000030]"
         >
           <Plus size={14} /> Add Notice
         </button>
@@ -1196,7 +1222,7 @@ function NoticeManagement({ showToast }: any) {
 
       <div className="space-y-3">
         {noticeList.map((n, i) => (
-          <div key={n._id || n.id || i} className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+          <div key={n._id || n.id || i} className="brand-card-surface rounded-xl shadow-sm border border-brand-card-edge p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
@@ -1252,7 +1278,7 @@ function NoticeManagement({ showToast }: any) {
             <div className="flex gap-2 mt-5">
               <button 
                 onClick={handleSave} 
-                className="flex-1 py-2.5 bg-[#7B1F2E] text-white rounded-lg font-semibold text-sm transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#7B1F2E30]"
+                className="flex-1 py-2.5 bg-[#500000] text-white rounded-lg font-semibold text-sm transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#50000030]"
               >
                 {editItem ? "Update Notice" : "Publish Notice"}
               </button>
@@ -1343,16 +1369,16 @@ function BlogManagement({ showToast }: any) {
         <h2 className="font-bold text-gray-900">Blog Management ({posts.length})</h2>
         <button 
           onClick={() => setShowModal(true)} 
-          className="flex items-center gap-1.5 px-4 py-2 bg-[#7B1F2E] text-white text-sm rounded-lg font-medium transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#7B1F2E30]"
+          className="flex items-center gap-1.5 px-4 py-2 bg-[#500000] text-white text-sm rounded-lg font-medium transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#50000030]"
         >
           <Plus size={14} /> New Post
         </button>
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {posts.map((p, i) => (
-          <div key={p._id || p.id || i} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+          <div key={p._id || p.id || i} className="brand-card-surface rounded-xl shadow-sm border border-brand-card-edge overflow-hidden">
             <div className="h-32 overflow-hidden">
-              <img src={p.image || "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2070&auto=format&fit=crop"} alt={p.title} className="w-full h-full object-cover" />
+              <OptimizedImage src={p.image || DEFAULT_SCHOLARSHIP_IMAGE} alt={p.title} className="w-full h-full object-cover" />
             </div>
             <div className="p-4">
               <span className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-500">{p.category}</span>
@@ -1360,8 +1386,8 @@ function BlogManagement({ showToast }: any) {
               <p className="text-xs text-gray-400">{p.date} • {p.readTime}</p>
               <p className="text-xs text-gray-500 mt-2 line-clamp-2">{p.excerpt}</p>
               <div className="flex gap-2 mt-3">
-                <Link to={`/blog/${p.slug || p._id || p.id}`} className="flex-1 py-1.5 text-xs text-center border rounded-lg" style={{ borderColor: "#7B1F2E30", color: "#7B1F2E" }}>View</Link>
-                <button onClick={() => { setEditItem(p); setForm({ title: p.title, slug: p.slug || "", category: p.category, excerpt: p.excerpt, content: p.content || "", author: p.author || "Admin", readTime: p.readTime || "5 min read", image: p.image }); setShowModal(true); }} className="flex-1 py-1.5 text-xs text-white rounded-lg" style={{ backgroundColor: "#7B1F2E" }}>Edit</button>
+                <Link to={`/blog/${p.slug || p._id || p.id}`} className="flex-1 py-1.5 text-xs text-center border rounded-lg" style={{ borderColor: "#50000030", color: "#500000" }}>View</Link>
+                <button onClick={() => { setEditItem(p); setForm({ title: p.title, slug: p.slug || "", category: p.category, excerpt: p.excerpt, content: p.content || "", author: p.author || "Admin", readTime: p.readTime || "5 min read", image: p.image }); setShowModal(true); }} className="flex-1 py-1.5 text-xs text-white rounded-lg" style={{ backgroundColor: "#500000" }}>Edit</button>
                 <button onClick={() => handleDelete(p._id || p.id)} className="p-1.5 rounded hover:bg-gray-100 text-red-500 transition-colors"><Trash2 size={13} /></button>
               </div>
             </div>
@@ -1426,7 +1452,7 @@ function BlogManagement({ showToast }: any) {
             <div className="flex gap-2 mt-6 pt-4 border-t border-gray-100 flex-shrink-0">
               <button 
                 onClick={handleSave} 
-                className="flex-1 py-2.5 bg-[#7B1F2E] text-white rounded-lg font-semibold text-sm transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#7B1F2E30]"
+                className="flex-1 py-2.5 bg-[#500000] text-white rounded-lg font-semibold text-sm transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#50000030]"
               >
                 {editItem ? "Update Post" : "Add Post"}
               </button>
@@ -1445,19 +1471,27 @@ function BlogManagement({ showToast }: any) {
 }
 
 // === TESTIMONIAL MANAGEMENT ===
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return <div><label className="text-xs font-semibold text-gray-500 mb-1 block">{label}</label>{children}</div>;
+}
+
+const EMPTY_STORY = { name: "", country: "", program: "", university: "", scholarship: "", year: "", feedback: "", status: "Enrolled", rating: 5, featured: false, image: "", coverImage: "", videoUrl: "" };
+
 function TestimonialManagement({ showToast }: any) {
   const [list, setList] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editItem, setEditItem] = useState<any>(null);
-  const [form, setForm] = useState<any>({ name: "", country: "", program: "", feedback: "", status: "Enrolled", image: "" });
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState<any>(EMPTY_STORY);
+  const set = (key: string, value: any) => setForm((p: any) => ({ ...p, [key]: value }));
 
   const fetchTestimonials = async () => {
     try {
       const data = await api.get('/testimonials');
       setList(data);
     } catch (err) {
-      showToast("Failed to fetch testimonials", "error");
+      showToast("Failed to fetch success stories", "error");
     } finally {
       setLoading(false);
     }
@@ -1469,60 +1503,93 @@ function TestimonialManagement({ showToast }: any) {
 
   if (loading) return <GenericGridSkeleton />;
 
+  const openNew = () => { setEditItem(null); setForm(EMPTY_STORY); setShowModal(true); };
+  const openEdit = (t: any) => { setEditItem(t); setForm({ ...EMPTY_STORY, ...t, rating: t.rating || 5, featured: !!t.featured }); setShowModal(true); };
+  const close = () => { setShowModal(false); setEditItem(null); setForm(EMPTY_STORY); };
+
   const handleSave = async () => {
+    if (!form.name.trim() || !form.feedback.trim()) { showToast("Name and review are required", "error"); return; }
+    setSaving(true);
     try {
+      const { _id, id, __v, createdAt, updatedAt, ...payload } = form;
       if (editItem) {
-        await api.put(`/testimonials/${editItem.id || editItem._id}`, form);
-        showToast("Testimonial updated");
+        await api.put(`/testimonials/${editItem._id || editItem.id}`, payload);
+        showToast("Story updated");
       } else {
-        await api.post('/testimonials', form);
-        showToast("New testimonial added");
+        await api.post('/testimonials', payload);
+        showToast("New story added");
       }
-      fetchTestimonials();
-      setShowModal(false);
-      setEditItem(null);
-      setForm({ name: "", country: "", program: "", feedback: "", status: "Enrolled", image: "" });
+      await fetchTestimonials();
+      close();
     } catch (err) {
       showToast("Save failed", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggleFeatured = async (t: any) => {
+    try {
+      await api.put(`/testimonials/${t._id || t.id}`, { featured: !t.featured });
+      fetchTestimonials();
+    } catch {
+      showToast("Update failed", "error");
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm("Delete this testimonial?")) {
+    if (confirm("Delete this success story? This cannot be undone.")) {
       try {
         await api.delete(`/testimonials/${id}`);
         fetchTestimonials();
-        showToast("Testimonial deleted", "error");
+        showToast("Story deleted", "error");
       } catch (err) {
         showToast("Delete failed", "error");
       }
     }
   };
 
+  const input = "w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#500000]";
+
   return (
     <div className="space-y-5">
-      <div className="flex justify-between items-center">
-        <h2 className="font-bold text-gray-900">Testimonials ({list.length})</h2>
-        <button onClick={() => setShowModal(true)} className="flex items-center gap-1.5 px-4 py-2 text-white text-sm rounded-lg" style={{ backgroundColor: "#7B1F2E" }}>
-          <Plus size={14} /> Add Testimonial
+      <div className="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 className="font-bold text-gray-900">Success Stories ({list.length})</h2>
+          <p className="text-xs text-gray-500">Shown on the home page (first 6, featured first) and the Success Gallery page.</p>
+        </div>
+        <button onClick={openNew} className="flex items-center gap-1.5 px-4 py-2 text-white text-sm rounded-lg" style={{ backgroundColor: "#500000" }}>
+          <Plus size={14} /> Add Story
         </button>
       </div>
+
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {list.map((t, i) => (
-          <div key={t._id || t.id || i} className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold" style={{ backgroundColor: "#7B1F2E" }}>{t.name.charAt(0)}</div>
-              <div>
-                <div className="font-bold text-gray-900 text-sm">{t.name}</div>
-                <div className="text-xs text-gray-500">{t.country} • {t.program}</div>
-              </div>
+          <div key={t._id || t.id || i} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="relative h-32 bg-gray-100">
+              {t.coverImage || t.image ? (
+                <OptimizedImage src={t.coverImage || t.image} alt={t.name} className={`w-full h-full object-cover ${t.coverImage ? "" : "object-top"}`} />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-xs text-gray-400">No photo yet</div>
+              )}
+              {t.featured && <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-[#500000] shadow">★ Featured</span>}
+              {t.videoUrl && <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#500000] text-white shadow">▶ Video</span>}
+              {t.image && t.coverImage && (
+                <OptimizedImage src={t.image} alt="" className="absolute -bottom-5 right-3 w-11 h-11 rounded-full object-cover object-top ring-2 ring-white" />
+              )}
             </div>
-            <p className="text-xs text-gray-600 italic mb-3">"{t.feedback.substring(0, 100)}..."</p>
-            <div className="flex items-center justify-between">
-              <span className={`text-xs px-2 py-0.5 rounded-full ${t.status === "Enrolled" ? "bg-green-100 text-green-700" : "bg-blue-100 text-blue-700"}`}>{t.status}</span>
-              <div className="flex gap-1">
-                <button onClick={() => { setEditItem(t); setForm({ name: t.name, country: t.country, program: t.program, feedback: t.feedback, status: t.status }); setShowModal(true); }} className="p-1 rounded hover:bg-gray-100 text-yellow-500"><Edit size={12} /></button>
-                <button onClick={() => handleDelete(t._id || t.id)} className="p-1.5 rounded hover:bg-gray-100 text-red-500 transition-colors"><Trash2 size={13} /></button>
+            <div className="p-4">
+              <div className="font-bold text-gray-900 text-sm">{t.name}</div>
+              <div className="text-xs text-gray-500 truncate">{[t.scholarship, t.university, t.country].filter(Boolean).join(" · ") || t.program}</div>
+              <div className="flex gap-0.5 my-2">{[...Array(5)].map((_, s) => <Star key={s} size={11} fill={s < (t.rating || 5) ? "#F5A524" : "none"} color={s < (t.rating || 5) ? "#F5A524" : "#D0D5DD"} />)}</div>
+              <p className="text-xs text-gray-600 italic line-clamp-2 mb-3">"{t.feedback}"</p>
+              <div className="flex items-center justify-between">
+                <span className={`text-xs px-2 py-0.5 rounded-full ${t.status === "Enrolled" ? "bg-green-100 text-green-700" : "bg-blue-100 text-blue-700"}`}>{t.status}</span>
+                <div className="flex gap-1">
+                  <button onClick={() => toggleFeatured(t)} title={t.featured ? "Remove from featured" : "Mark as featured"} className={`p-1.5 rounded hover:bg-gray-100 ${t.featured ? "text-amber-500" : "text-gray-400"}`}><Star size={13} fill={t.featured ? "currentColor" : "none"} /></button>
+                  <button onClick={() => openEdit(t)} title="Edit" className="p-1.5 rounded hover:bg-gray-100 text-yellow-600"><Edit size={13} /></button>
+                  <button onClick={() => handleDelete(t._id || t.id)} title="Delete" className="p-1.5 rounded hover:bg-gray-100 text-red-500"><Trash2 size={13} /></button>
+                </div>
               </div>
             </div>
           </div>
@@ -1531,35 +1598,184 @@ function TestimonialManagement({ showToast }: any) {
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white rounded-2xl p-6 max-w-md w-full">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-gray-900">{editItem ? "Edit Testimonial" : "Add Testimonial"}</h3>
-              <button onClick={() => { setShowModal(false); setEditItem(null); }}><X size={18} /></button>
+          <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+              <h3 className="font-bold text-gray-900">{editItem ? "Edit Success Story" : "Add Success Story"}</h3>
+              <button onClick={close} aria-label="Close"><X size={18} /></button>
             </div>
-            <div className="space-y-3">
-              <div>
-                <label className="text-xs text-gray-500 mb-1 block">Name</label>
-                <input value={form.name} onChange={e => setForm((p: any) => ({ ...p, name: e.target.value }))} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none" />
+            <div className="px-6 py-5 space-y-4 overflow-y-auto">
+              <div className="grid sm:grid-cols-2 gap-3">
+                <Field label="Student name *"><input value={form.name} onChange={e => set("name", e.target.value)} className={input} /></Field>
+                <Field label="Scholarship won"><input value={form.scholarship} onChange={e => set("scholarship", e.target.value)} placeholder="e.g. Stipendium Hungaricum" className={input} /></Field>
+                <Field label="University"><input value={form.university} onChange={e => set("university", e.target.value)} className={input} /></Field>
+                <Field label="Program"><input value={form.program} onChange={e => set("program", e.target.value)} placeholder="e.g. BSc Computer Engineering" className={input} /></Field>
+                <Field label="Destination country"><input value={form.country} onChange={e => set("country", e.target.value)} className={input} /></Field>
+                <Field label="Year"><input value={form.year} onChange={e => set("year", e.target.value)} placeholder="e.g. 2026" className={input} /></Field>
+                <Field label="Status">
+                  <select value={form.status} onChange={e => set("status", e.target.value)} className={`${input} bg-white`}>
+                    {["Enrolled", "Visa Approved", "Selected", "Under Process", "Applied"].map(s => <option key={s}>{s}</option>)}
+                  </select>
+                </Field>
+                <Field label="Rating">
+                  <div className="flex items-center gap-1 h-[38px]">
+                    {[1, 2, 3, 4, 5].map(n => (
+                      <button key={n} type="button" onClick={() => set("rating", n)} aria-label={`${n} stars`}>
+                        <Star size={22} fill={n <= form.rating ? "#F5A524" : "none"} color={n <= form.rating ? "#F5A524" : "#D0D5DD"} />
+                      </button>
+                    ))}
+                  </div>
+                </Field>
               </div>
-              <div>
-                <label className="text-xs text-gray-500 mb-1 block">Program</label>
-                <input value={form.program} onChange={e => setForm((p: any) => ({ ...p, program: e.target.value }))} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none" />
+              <Field label="Student's review *">
+                <textarea value={form.feedback} onChange={e => set("feedback", e.target.value)} rows={4} className={`${input} resize-none`} placeholder="In the student's own words…" />
+              </Field>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <ImageUpload value={form.image} onChange={val => set("image", val)} label="Student photo" hint="A clear portrait of the student (square works best)." />
+                <ImageUpload value={form.coverImage} onChange={val => set("coverImage", val)} label="Campus / celebration photo" hint="Optional: at the university, arrival, or with the offer letter. Landscape works best." />
               </div>
-              <div>
-                <label className="text-xs text-gray-500 mb-1 block">Feedback</label>
-                <textarea value={form.feedback} onChange={e => setForm((p: any) => ({ ...p, feedback: e.target.value }))} rows={3} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none resize-none" />
-              </div>
-              <div>
-                <label className="text-xs text-gray-500 mb-1 block">Status</label>
-                <select value={form.status} onChange={e => setForm((p: any) => ({ ...p, status: e.target.value as any }))} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white">
-                  {["Applied", "Selected", "Visa Approved", "Under Process", "Enrolled"].map(s => <option key={s}>{s}</option>)}
-                </select>
-              </div>
-              <ImageUpload value={form.image} onChange={val => setForm((p: any) => ({ ...p, image: val }))} label="Student Photo" />
+              <Field label="Video testimonial link (optional)">
+                <input value={form.videoUrl} onChange={e => set("videoUrl", e.target.value)} placeholder="YouTube, YouTube Shorts, Vimeo or .mp4 link" className={input} />
+                {form.videoUrl && !parseVideoUrl(form.videoUrl) && <p className="text-[11px] text-red-500 mt-1">This link isn't a YouTube, Vimeo or video-file link, so it won't play.</p>}
+                {form.videoUrl && parseVideoUrl(form.videoUrl) && <p className="text-[11px] text-green-600 mt-1">✓ Video link recognised — the card will show a "Watch story" button.</p>}
+              </Field>
+              <label className="flex items-center gap-2 text-sm text-gray-700">
+                <input type="checkbox" checked={form.featured} onChange={e => set("featured", e.target.checked)} className="w-4 h-4 accent-[#500000]" />
+                Featured — show first and on the home page
+              </label>
+              <p className="text-[11px] text-gray-400">Only publish photos and reviews the student has agreed to share.</p>
             </div>
-            <div className="flex gap-2 mt-4">
-              <button onClick={handleSave} className="flex-1 py-2.5 text-white rounded-lg font-semibold text-sm" style={{ backgroundColor: "#7B1F2E" }}>{editItem ? "Update" : "Add"}</button>
-              <button onClick={() => { setShowModal(false); setEditItem(null); }} className="flex-1 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-600">Cancel</button>
+            <div className="flex gap-2 px-6 py-4 border-t border-gray-100">
+              <button onClick={handleSave} disabled={saving} className="flex-1 py-2.5 text-white rounded-lg font-semibold text-sm disabled:opacity-60" style={{ backgroundColor: "#500000" }}>{saving ? "Saving…" : editItem ? "Update Story" : "Add Story"}</button>
+              <button onClick={close} className="flex-1 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-600">Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// === TEAM & OFFICE ===
+const EMPTY_MEMBER = { name: "", role: "", photo: "", bio: "", languages: "", specialties: "", linkedin: "", order: 0, active: true };
+const OFFICE_FIELDS = [
+  { key: "officeName", label: "Office name" },
+  { key: "address", label: "Street address", placeholder: "e.g. House 12, Road 5, Dhanmondi" },
+  { key: "city", label: "City", placeholder: "e.g. Dhaka 1205, Bangladesh" },
+  { key: "hours", label: "Office hours" },
+  { key: "mapQuery", label: "Map location (optional)", placeholder: "Coordinates like 23.7465,90.3760 if the address isn't found" },
+];
+
+function TeamOfficeManagement({ showToast }: any) {
+  const [team, setTeam] = useState<any[]>([]);
+  const [office, setOffice] = useState<any>({});
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<any>(null);
+  const [form, setForm] = useState<any>(EMPTY_MEMBER);
+  const [saving, setSaving] = useState(false);
+  const set = (k: string, v: any) => setForm((p: any) => ({ ...p, [k]: v }));
+  const input = "w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#500000]";
+
+  const load = async () => {
+    try {
+      const [t, o] = await Promise.all([api.get("/team/all"), api.get("/settings")]);
+      setTeam(t); setOffice(o);
+    } catch { showToast("Failed to load team", "error"); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { load(); }, []);
+  if (loading) return <GenericGridSkeleton />;
+
+  const openNew = () => { setForm({ ...EMPTY_MEMBER, order: team.length }); setEditing("new"); };
+  const openEdit = (m: any) => { setForm({ ...EMPTY_MEMBER, ...m, languages: (m.languages || []).join(", "), specialties: (m.specialties || []).join(", ") }); setEditing(m); };
+  const list = (v: string) => v.split(",").map(x => x.trim()).filter(Boolean);
+
+  const saveMember = async () => {
+    if (!form.name.trim()) return showToast("Name is required", "error");
+    setSaving(true);
+    const payload = { name: form.name, role: form.role, photo: form.photo, bio: form.bio, linkedin: form.linkedin, order: Number(form.order) || 0, active: !!form.active, languages: list(form.languages), specialties: list(form.specialties) };
+    try {
+      if (editing === "new") await api.post("/team", payload); else await api.put(`/team/${editing._id}`, payload);
+      showToast(editing === "new" ? "Team member added" : "Team member updated");
+      setEditing(null); load();
+    } catch { showToast("Save failed", "error"); }
+    finally { setSaving(false); }
+  };
+
+  const remove = async (m: any) => {
+    if (!confirm(`Remove ${m.name} from the team page? This cannot be undone.`)) return;
+    try { await api.delete(`/team/${m._id}`); showToast("Removed", "error"); load(); } catch { showToast("Delete failed", "error"); }
+  };
+
+  const saveOffice = async () => {
+    try { setOffice(await api.put("/settings", office)); resetSiteSettings(); showToast("Office details saved"); }
+    catch { showToast("Save failed", "error"); }
+  };
+
+  return (
+    <div className="space-y-8">
+      <section className="bg-white rounded-2xl border border-gray-100 p-5">
+        <h2 className="font-bold text-gray-900">Office details</h2>
+        <p className="text-xs text-gray-500 mb-4">Shown on the Contact and About pages (with a Google map) and in the footer. Leave the address empty to keep showing "Global Offices".</p>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {OFFICE_FIELDS.map(f => (
+            <div key={f.key} className={f.key === "address" || f.key === "mapQuery" ? "sm:col-span-2" : ""}>
+              <label className="text-xs font-semibold text-gray-500 mb-1 block">{f.label}</label>
+              <input value={office[f.key] || ""} onChange={e => setOffice((o: any) => ({ ...o, [f.key]: e.target.value }))} placeholder={(f as any).placeholder} className={input} />
+            </div>
+          ))}
+        </div>
+        <button onClick={saveOffice} className="mt-4 px-5 py-2 rounded-lg text-white text-sm font-semibold" style={{ backgroundColor: "#500000" }}>Save office details</button>
+      </section>
+
+      <section>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 className="font-bold text-gray-900">Counsellors ({team.length})</h2>
+            <p className="text-xs text-gray-500">Shown on the About page as "Meet your counsellors", in this order.</p>
+          </div>
+          <button onClick={openNew} className="flex items-center gap-1.5 px-4 py-2 text-white text-sm rounded-lg" style={{ backgroundColor: "#500000" }}><Plus size={14} /> Add counsellor</button>
+        </div>
+        {team.length === 0 && <p className="text-sm text-gray-500 bg-white rounded-2xl border border-dashed border-gray-200 p-8 text-center">No team members yet. Add your counsellors so students can see the real people behind RizQara.</p>}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {team.map(m => (
+            <div key={m._id} className={`bg-white rounded-2xl border border-gray-100 p-4 flex gap-3 ${m.active ? "" : "opacity-60"}`}>
+              {m.photo ? <OptimizedImage src={m.photo} alt={m.name} className="w-14 h-14 rounded-full object-cover object-top flex-shrink-0" /> : <div className="w-14 h-14 rounded-full flex-shrink-0 flex items-center justify-center text-white font-bold" style={{ backgroundColor: "#500000" }}>{m.name.charAt(0)}</div>}
+              <div className="flex-1 min-w-0">
+                <div className="font-bold text-sm text-gray-900 truncate">{m.name}{!m.active && <span className="ml-2 text-[10px] font-semibold text-gray-400">HIDDEN</span>}</div>
+                <div className="text-xs text-gray-500 truncate">{m.role}</div>
+                <div className="flex gap-1 mt-2">
+                  <button onClick={() => openEdit(m)} className="p-1.5 rounded hover:bg-gray-100 text-yellow-600" title="Edit"><Edit size={13} /></button>
+                  <button onClick={() => remove(m)} className="p-1.5 rounded hover:bg-gray-100 text-red-500" title="Delete"><Trash2 size={13} /></button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {editing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+          <div className="bg-white rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+              <h3 className="font-bold text-gray-900">{editing === "new" ? "Add counsellor" : "Edit counsellor"}</h3>
+              <button onClick={() => setEditing(null)} aria-label="Close"><X size={18} /></button>
+            </div>
+            <div className="px-6 py-5 space-y-3 overflow-y-auto">
+              <div className="grid sm:grid-cols-2 gap-3">
+                <Field label="Name *"><input value={form.name} onChange={e => set("name", e.target.value)} className={input} /></Field>
+                <Field label="Role"><input value={form.role} onChange={e => set("role", e.target.value)} placeholder="e.g. Senior Counsellor — Europe" className={input} /></Field>
+                <Field label="Languages (comma separated)"><input value={form.languages} onChange={e => set("languages", e.target.value)} placeholder="Bangla, English" className={input} /></Field>
+                <Field label="Specialties (comma separated)"><input value={form.specialties} onChange={e => set("specialties", e.target.value)} placeholder="Hungary, SOP writing" className={input} /></Field>
+                <Field label="LinkedIn URL"><input value={form.linkedin} onChange={e => set("linkedin", e.target.value)} className={input} /></Field>
+                <Field label="Display order"><input type="number" value={form.order} onChange={e => set("order", e.target.value)} className={input} /></Field>
+              </div>
+              <Field label="Short bio (max 600 characters)"><textarea value={form.bio} maxLength={600} onChange={e => set("bio", e.target.value)} rows={3} className={`${input} resize-none`} /></Field>
+              <ImageUpload value={form.photo} onChange={v => set("photo", v)} label="Photo" hint="A friendly, professional portrait (square works best)." />
+              <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={!!form.active} onChange={e => set("active", e.target.checked)} className="w-4 h-4 accent-[#500000]" /> Show on the website</label>
+            </div>
+            <div className="flex gap-2 px-6 py-4 border-t border-gray-100">
+              <button onClick={saveMember} disabled={saving} className="flex-1 py-2.5 text-white rounded-lg font-semibold text-sm disabled:opacity-60" style={{ backgroundColor: "#500000" }}>{saving ? "Saving…" : "Save"}</button>
+              <button onClick={() => setEditing(null)} className="flex-1 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-600">Cancel</button>
             </div>
           </div>
         </div>
@@ -1627,13 +1843,13 @@ function FAQManagement({ showToast }: any) {
     <div className="space-y-5">
       <div className="flex justify-between items-center">
         <h2 className="font-bold text-gray-900">FAQ Management ({faqList.length})</h2>
-        <button onClick={() => setShowModal(true)} className="flex items-center gap-1.5 px-4 py-2 text-white text-sm rounded-lg" style={{ backgroundColor: "#7B1F2E" }}>
+        <button onClick={() => setShowModal(true)} className="flex items-center gap-1.5 px-4 py-2 text-white text-sm rounded-lg" style={{ backgroundColor: "#500000" }}>
           <Plus size={14} /> Add FAQ
         </button>
       </div>
       <div className="space-y-3">
         {faqList.map((f: any) => (
-          <div key={f.id || f._id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+          <div key={f.id || f._id} className="brand-card-surface rounded-xl shadow-sm border border-brand-card-edge p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
@@ -1675,7 +1891,7 @@ function FAQManagement({ showToast }: any) {
               </div>
             </div>
             <div className="flex gap-2 mt-4">
-              <button onClick={handleSave} className="flex-1 py-2.5 text-white rounded-lg font-semibold text-sm" style={{ backgroundColor: "#7B1F2E" }}>
+              <button onClick={handleSave} className="flex-1 py-2.5 text-white rounded-lg font-semibold text-sm" style={{ backgroundColor: "#500000" }}>
                 {editItem ? "Update FAQ" : "Add FAQ"}
               </button>
               <button onClick={() => { setShowModal(false); setEditItem(null); }} className="flex-1 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-600">Cancel</button>
@@ -1716,12 +1932,12 @@ function Analytics() {
       <h2 className="font-bold text-gray-900">Analytics Overview</h2>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Page Views", value: statsData?.pageViews?.toLocaleString() || "0", trend: "Active Analytics", icon: <Eye size={22} />, color: "#7B1F2E" },
-          { label: "Profile Checks", value: statsData?.profileChecks?.toLocaleString() || "0", trend: "Total Leads", icon: <UserCheck size={22} />, color: "#3B82F6" },
-          { label: "WhatsApp Clicks", value: statsData?.whatsappClicks?.toLocaleString() || "0", trend: "Active Advisor Clicks", icon: <MessageCircle size={22} />, color: "#10B981" },
+          { label: "Page Views", value: statsData?.pageViews?.toLocaleString() || "0", trend: "Active Analytics", icon: <Eye size={22} />, color: "#500000" },
+          { label: "Profile Checks", value: statsData?.profileChecks?.toLocaleString() || "0", trend: "Total Leads", icon: <UserCheck size={22} />, color: "#783B55" },
+          { label: "WhatsApp Clicks", value: statsData?.whatsappClicks?.toLocaleString() || "0", trend: "Active Advisor Clicks", icon: <MessageCircle size={22} />, color: "#783B55" },
           { label: "Applications Started", value: statsData?.applicationsStarted?.toLocaleString() || "0", trend: "Total Applications", icon: <ClipboardList size={22} />, color: "#F59E0B" },
         ].map((s, i) => (
-          <div key={i} className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 transition-all hover:shadow-md">
+          <div key={i} className="brand-card-surface rounded-xl p-4 shadow-sm border border-brand-card-edge transition-all hover:shadow-md">
             <div className="mb-2" style={{ color: s.color }}>{s.icon}</div>
             <div className="text-xl font-black text-gray-900 mb-0.5">{s.value}</div>
             <div className="text-xs text-gray-500">{s.label}</div>
@@ -1731,7 +1947,7 @@ function Analytics() {
       </div>
 
       <div className="grid md:grid-cols-2 gap-5">
-        <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+        <div className="brand-card-surface rounded-xl p-5 shadow-sm border border-brand-card-edge">
           <h4 className="font-bold text-gray-900 mb-4">Recently Added Scholarships</h4>
           {loading ? (
             <div className="space-y-3">
@@ -1756,7 +1972,7 @@ function Analytics() {
           )}
         </div>
 
-        <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+        <div className="brand-card-surface rounded-xl p-5 shadow-sm border border-brand-card-edge">
           <h4 className="font-bold text-gray-900 mb-4">Top Countries by Interest</h4>
           {loading ? (
              <div className="space-y-3">
@@ -1772,10 +1988,10 @@ function Analytics() {
               <div key={i} className="py-2 border-b border-gray-50 last:border-b-0">
                 <div className="flex justify-between text-sm mb-1">
                   <span>{c.country}</span>
-                  <span className="font-semibold" style={{ color: "#7B1F2E" }}>{c.percent}%</span>
+                  <span className="font-semibold" style={{ color: "#500000" }}>{c.percent}%</span>
                 </div>
                 <div className="h-1.5 bg-gray-100 rounded-full">
-                  <div className="h-full rounded-full" style={{ width: `${c.percent}%`, backgroundColor: "#7B1F2E" }} />
+                  <div className="h-full rounded-full" style={{ width: `${c.percent}%`, backgroundColor: "#500000" }} />
                 </div>
               </div>
             ))
@@ -1893,14 +2109,14 @@ function AdminMessages() {
       : chatHistory;
     
     return (
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col h-[calc(100vh-180px)] overflow-hidden animate-in fade-in slide-in-from-right-4 duration-300">
+      <div className="brand-card-surface rounded-2xl shadow-sm border border-brand-card-edge flex flex-col h-[calc(100vh-180px)] overflow-hidden animate-in fade-in slide-in-from-right-4 duration-300">
         {/* Chat Header */}
         <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
           <div className="flex items-center gap-3">
             <button onClick={() => setSelectedMsg(null)} className="p-2 hover:bg-gray-100 rounded-xl transition text-gray-500">
               <ArrowLeft size={18} />
             </button>
-            <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-sm" style={{ backgroundColor: selectedMsg.isLead ? "#3B82F6" : "#7B1F2E" }}>
+            <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-sm" style={{ backgroundColor: selectedMsg.isLead ? "#3B82F6" : "#500000" }}>
               {selectedMsg.student.charAt(0)}
             </div>
             <div>
@@ -1915,13 +2131,13 @@ function AdminMessages() {
         </div>
 
         {/* Chat Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#FDF8F5]/30">
+        <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#FDF5F7]/30">
           <div className="text-center">
             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-white px-3 py-1 rounded-full border border-gray-50">Conversation Started</span>
           </div>
 
           {selectedMsg.isLead && (
-            <div className="bg-white rounded-2xl p-5 border border-blue-100 shadow-sm space-y-4">
+            <div className="brand-card-surface rounded-2xl p-5 border border-blue-100 shadow-sm space-y-4">
               <div className="flex items-center gap-2 text-blue-600 font-bold text-xs uppercase tracking-wider">
                 <FileText size={14} /> Profile Check Details
               </div>
@@ -1950,7 +2166,7 @@ function AdminMessages() {
             <div key={m._id || i} className={`flex ${m.isAdmin ? "justify-end" : "justify-start"}`}>
               <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${
                 m.isAdmin 
-                  ? "bg-[#7B1F2E] text-white rounded-tr-none" 
+                  ? "bg-[#500000] text-white rounded-tr-none"
                   : "bg-white text-gray-800 border border-gray-100 rounded-tl-none"
               }`}>
                 <p className="leading-relaxed">{m.content}</p>
@@ -1965,8 +2181,8 @@ function AdminMessages() {
 
         {/* Chat Input */}
         <div className="p-4 bg-white border-t border-gray-100">
-          <div className="flex items-end gap-2 bg-gray-50 p-2 rounded-2xl border border-gray-100 focus-within:border-[#7B1F2E30] focus-within:bg-white transition-all">
-            <button className="p-2 text-gray-400 hover:text-[#7B1F2E] transition"><Paperclip size={18} /></button>
+          <div className="flex items-end gap-2 bg-gray-50 p-2 rounded-2xl border border-gray-100 focus-within:border-[#50000030] focus-within:bg-white transition-all">
+            <button className="p-2 text-gray-400 hover:text-[#500000] transition"><Paperclip size={18} /></button>
             <textarea 
               value={replyText}
               onChange={e => setReplyText(e.target.value)}
@@ -1978,7 +2194,7 @@ function AdminMessages() {
             <button 
               onClick={handleSend}
               className="p-2.5 rounded-xl text-white transition-all shadow-lg active:scale-95 disabled:opacity-50 disabled:shadow-none"
-              style={{ backgroundColor: "#7B1F2E" }}
+              style={{ backgroundColor: "#500000" }}
               disabled={!replyText.trim()}
             >
               <Send size={18} />
@@ -1996,7 +2212,7 @@ function AdminMessages() {
           <h2 className="font-bold text-gray-900 text-lg">Communications</h2>
           <p className="text-xs text-gray-500">Manage student inquiries and leads</p>
         </div>
-        <span className="text-xs font-bold px-3 py-1.5 bg-[#7B1F2E10] text-[#7B1F2E] rounded-xl border border-[#7B1F2E20]">
+        <span className="text-xs font-bold px-3 py-1.5 bg-[#50000010] text-[#500000] rounded-xl border border-[#50000020]">
           {leads.length} New Inquiries
         </span>
       </div>
@@ -2010,20 +2226,20 @@ function AdminMessages() {
               if (m.isLead && m.unread) handleMarkAsRead(m.id);
             }}
             className={`bg-white rounded-2xl p-4 shadow-sm border cursor-pointer hover:shadow-md transition-all duration-300 group hover:-translate-y-0.5 ${
-              m.unread ? "border-[#7B1F2E20]" : "border-gray-100"
+              m.unread ? "border-[#50000020]" : "border-gray-100"
             }`}
-            style={m.unread ? { backgroundColor: m.isLead ? "#3B82F605" : "#7B1F2E04" } : {}}
+            style={m.unread ? { backgroundColor: m.isLead ? "#3B82F605" : "#50000004" } : {}}
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold text-lg flex-shrink-0 shadow-sm transition-transform group-hover:scale-105" 
-                  style={{ backgroundColor: m.isLead ? "#3B82F6" : "#7B1F2E" }}>
+                  style={{ backgroundColor: m.isLead ? "#3B82F6" : "#500000" }}>
                   {m.student.charAt(0)}
                 </div>
                 <div>
                   <div className="flex items-center gap-2 mb-0.5">
-                    <span className="font-bold text-sm text-gray-900 group-hover:text-[#7B1F2E] transition-colors">{m.student}</span>
-                    {m.unread && <span className={`w-2 h-2 rounded-full inline-block animate-pulse ${m.isLead ? "bg-blue-500" : "bg-[#7B1F2E]"}`} />}
+                    <span className="font-bold text-sm text-gray-900 group-hover:text-[#500000] transition-colors">{m.student}</span>
+                    {m.unread && <span className={`w-2 h-2 rounded-full inline-block animate-pulse ${m.isLead ? "bg-blue-500" : "bg-[#500000]"}`} />}
                     {m.isLead && <span className="text-[10px] font-black uppercase text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg border border-blue-100">Lead</span>}
                   </div>
                   <p className="text-xs text-gray-500 line-clamp-1 group-hover:text-gray-700 transition-colors">{m.message}</p>
@@ -2034,7 +2250,7 @@ function AdminMessages() {
                   <Clock size={10} /> {m.time}
                 </span>
                 <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                   <span className="text-[10px] font-bold text-[#7B1F2E] flex items-center gap-1 uppercase tracking-wider">
+                   <span className="text-[10px] font-bold text-[#500000] flex items-center gap-1 uppercase tracking-wider">
                      Reply <ArrowRight size={10} />
                    </span>
                 </div>
@@ -2044,7 +2260,7 @@ function AdminMessages() {
         ))}
         
         {allMessages.length === 0 && (
-          <div className="text-center py-20 bg-white rounded-3xl border-2 border-dashed border-gray-100">
+          <div className="text-center py-20 brand-card-surface rounded-3xl border-2 border-dashed border-brand-card-edge">
             <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
               <MessageSquare size={32} className="text-gray-300" />
             </div>
@@ -2140,13 +2356,13 @@ function CarouselManagement({ showToast }: any) {
           <h2 className="font-bold text-gray-900 text-lg">Hero Carousel</h2>
           <p className="text-xs text-gray-500 mt-0.5">{slides.length} slide{slides.length !== 1 ? "s" : ""} · use ↑↓ to reorder</p>
         </div>
-        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2.5 text-white text-sm rounded-xl font-semibold shadow-sm transition hover:opacity-90 active:scale-95" style={{ backgroundColor: "#7B1F2E" }}>
+        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2.5 text-white text-sm rounded-xl font-semibold shadow-sm transition hover:opacity-90 active:scale-95" style={{ backgroundColor: "#500000" }}>
           <Plus size={16} /> Add Image
         </button>
       </div>
 
       {slides.length === 0 && (
-        <div className="text-center py-20 bg-white rounded-3xl border-2 border-dashed border-gray-100">
+        <div className="text-center py-20 brand-card-surface rounded-3xl border-2 border-dashed border-brand-card-edge">
           <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Image size={32} className="text-gray-300" />
           </div>
@@ -2157,30 +2373,30 @@ function CarouselManagement({ showToast }: any) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {slides.map((s: any, idx: number) => (
-          <div key={s._id || s.id || idx} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col group">
+          <div key={s._id || s.id || idx} className="brand-card-surface rounded-2xl shadow-sm border border-brand-card-edge overflow-hidden flex flex-col group">
             <div className="relative aspect-video bg-gray-100 overflow-hidden">
               {s.image ? (
-                <img src={s.image} alt={`Slide ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <OptimizedImage src={s.image} alt={`Slide ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-gray-300"><Image size={40} /></div>
               )}
               <div className="absolute top-2 left-2 flex items-center gap-1.5">
                 {idx === 0 && (
-                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider text-white" style={{ backgroundColor: "#7B1F2E" }}>★ Shows First</span>
+                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider text-white" style={{ backgroundColor: "#500000" }}>★ Shows First</span>
                 )}
                 <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-black/50 text-white backdrop-blur-sm">#{idx + 1}</span>
               </div>
-              <button onClick={() => openEdit(s)} className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/90 text-gray-700 hover:bg-white hover:text-[#7B1F2E] shadow-sm transition opacity-0 group-hover:opacity-100" title="Replace image">
+              <button onClick={() => openEdit(s)} className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/90 text-gray-700 hover:bg-white hover:text-[#500000] shadow-sm transition opacity-0 group-hover:opacity-100" title="Replace image">
                 <Edit size={13} />
               </button>
             </div>
 
             <div className="p-3 flex items-center justify-between bg-gray-50/60">
               <div className="flex items-center gap-1">
-                <button onClick={() => moveSlide(idx, "up")} disabled={idx === 0} title="Move earlier" className="p-1.5 rounded-lg text-gray-500 hover:bg-white hover:shadow-sm hover:text-[#7B1F2E] transition disabled:opacity-30 disabled:pointer-events-none">
+                <button onClick={() => moveSlide(idx, "up")} disabled={idx === 0} title="Move earlier" className="p-1.5 rounded-lg text-gray-500 hover:bg-white hover:shadow-sm hover:text-[#500000] transition disabled:opacity-30 disabled:pointer-events-none">
                   <ChevronUp size={16} />
                 </button>
-                <button onClick={() => moveSlide(idx, "down")} disabled={idx === slides.length - 1} title="Move later" className="p-1.5 rounded-lg text-gray-500 hover:bg-white hover:shadow-sm hover:text-[#7B1F2E] transition disabled:opacity-30 disabled:pointer-events-none">
+                <button onClick={() => moveSlide(idx, "down")} disabled={idx === slides.length - 1} title="Move later" className="p-1.5 rounded-lg text-gray-500 hover:bg-white hover:shadow-sm hover:text-[#500000] transition disabled:opacity-30 disabled:pointer-events-none">
                   <ChevronDown size={16} />
                 </button>
                 <span className="text-[10px] text-gray-400 font-medium ml-1">Reorder</span>
@@ -2213,12 +2429,12 @@ function CarouselManagement({ showToast }: any) {
 
             {imageUrl && (
               <div className="mt-4 rounded-xl overflow-hidden border border-gray-100 aspect-video bg-gray-50">
-                <img src={imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                <OptimizedImage src={imageUrl} alt="Preview" className="w-full h-full object-cover" />
               </div>
             )}
 
             <div className="flex gap-3 mt-6">
-              <button onClick={handleSave} disabled={saving || !imageUrl.trim()} className="flex-1 py-3 text-white rounded-xl font-bold text-sm transition hover:opacity-90 hover:shadow-lg active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2" style={{ backgroundColor: "#7B1F2E" }}>
+              <button onClick={handleSave} disabled={saving || !imageUrl.trim()} className="flex-1 py-3 text-white rounded-xl font-bold text-sm transition hover:opacity-90 hover:shadow-lg active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2" style={{ backgroundColor: "#500000" }}>
                 {saving ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : editItem ? <Edit size={15} /> : <Plus size={15} />}
                 {saving ? "Saving..." : editItem ? "Update Image" : "Add to Carousel"}
               </button>
@@ -2270,12 +2486,12 @@ function PaymentManagement({ showToast }: { showToast: (msg: string, type?: "suc
           <h2 className="text-2xl font-bold text-gray-900">Payment Verification</h2>
           <p className="text-sm text-gray-500">Review and verify student transaction requests</p>
         </div>
-        <div className="flex items-center gap-3 bg-white p-1.5 rounded-2xl shadow-sm border border-gray-100">
-           <span className="px-3 py-1 text-[10px] font-bold uppercase text-[#7B1F2E] bg-[#7B1F2E10] rounded-xl">Manual Review</span>
+        <div className="flex items-center gap-3 brand-card-surface p-1.5 rounded-2xl shadow-sm border border-brand-card-edge">
+           <span className="px-3 py-1 text-[10px] font-bold uppercase text-[#500000] bg-[#50000010] rounded-xl">Manual Review</span>
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden">
+      <div className="brand-card-surface rounded-3xl shadow-xl shadow-gray-200/50 border border-brand-card-edge overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
@@ -2298,7 +2514,7 @@ function PaymentManagement({ showToast }: { showToast: (msg: string, type?: "suc
                   <tr key={p._id} className="hover:bg-gray-50/30 transition-colors group">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#7B1F2E] text-white flex items-center justify-center font-bold">
+                        <div className="w-10 h-10 rounded-xl bg-[#500000] text-white flex items-center justify-center font-bold">
                           {p.student?.name?.charAt(0) || "U"}
                         </div>
                         <div>
@@ -2310,8 +2526,8 @@ function PaymentManagement({ showToast }: { showToast: (msg: string, type?: "suc
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2 mb-1">
                         {['BKash', 'Nagad', 'Rocket'].includes(p.method) && (
-                          <img 
-                            src={p.method === 'BKash' ? '/payment/Bkash.jpg' : p.method === 'Nagad' ? '/payment/Nagad.jpg' : '/payment/Rocket.png'} 
+                          <OptimizedImage
+                            src={p.method === 'BKash' ? '/payment/Bkash.webp' : p.method === 'Nagad' ? '/payment/Nagad.webp' : '/payment/Rocket.webp'}
                             alt={p.method} 
                             className="h-4 w-4 object-contain rounded-sm" 
                           />
@@ -2398,35 +2614,35 @@ function ReceiptGenerator() {
 
       <div className="grid lg:grid-cols-2 gap-8 print:block">
         {/* Form Controls (Hidden during print) */}
-        <div className="space-y-5 bg-white p-6 rounded-2xl shadow-sm border border-gray-100 print:hidden h-fit">
-          <h3 className="font-bold text-[#7B1F2E] border-b pb-2 mb-4">Receipt Details</h3>
+        <div className="space-y-5 brand-card-surface p-6 rounded-2xl shadow-sm border border-brand-card-edge print:hidden h-fit">
+          <h3 className="font-bold text-[#500000] border-b pb-2 mb-4">Receipt Details</h3>
           
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">Student Name</label>
-              <input type="text" className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#7B1F2E]/20 outline-none" value={data.name} onChange={e => setData({...data, name: e.target.value})} placeholder="e.g. John Doe" />
+              <input type="text" className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#500000]/20 outline-none" value={data.name} onChange={e => setData({...data, name: e.target.value})} placeholder="e.g. John Doe" />
             </div>
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">Phone Number</label>
-              <input type="text" className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#7B1F2E]/20 outline-none" value={data.number} onChange={e => setData({...data, number: e.target.value})} placeholder="e.g. 017..." />
+              <input type="text" className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#500000]/20 outline-none" value={data.number} onChange={e => setData({...data, number: e.target.value})} placeholder="e.g. 017..." />
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1">Class / Target Degree</label>
-            <input type="text" className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#7B1F2E]/20 outline-none" value={data.className} onChange={e => setData({...data, className: e.target.value})} placeholder="e.g. Masters / BSc" />
+            <input type="text" className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#500000]/20 outline-none" value={data.className} onChange={e => setData({...data, className: e.target.value})} placeholder="e.g. Masters / BSc" />
           </div>
 
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1">Services Provided</label>
-            <textarea rows={3} className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#7B1F2E]/20 outline-none" value={data.services} onChange={e => setData({...data, services: e.target.value})} placeholder="e.g. University Application, Visa Support..." />
+            <textarea rows={3} className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#500000]/20 outline-none" value={data.services} onChange={e => setData({...data, services: e.target.value})} placeholder="e.g. University Application, Visa Support..." />
           </div>
 
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">Currency</label>
               <select 
-                className="w-full border rounded-lg p-2 text-sm bg-white focus:ring-2 focus:ring-[#7B1F2E]/20 outline-none" 
+                className="w-full border rounded-lg p-2 text-sm bg-white focus:ring-2 focus:ring-[#500000]/20 outline-none"
                 value={data.currency || "USD"} 
                 onChange={e => setData({...data, currency: e.target.value})}
               >
@@ -2436,32 +2652,32 @@ function ReceiptGenerator() {
             </div>
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">Total Payment</label>
-              <input type="number" className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#7B1F2E]/20 outline-none" value={data.totalPayment || ""} onChange={e => setData({...data, totalPayment: Number(e.target.value)})} placeholder="0" />
+              <input type="number" className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#500000]/20 outline-none" value={data.totalPayment || ""} onChange={e => setData({...data, totalPayment: Number(e.target.value)})} placeholder="0" />
             </div>
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">Paid Amount</label>
-              <input type="number" className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#7B1F2E]/20 outline-none" value={data.paid || ""} onChange={e => setData({...data, paid: Number(e.target.value)})} placeholder="0" />
+              <input type="number" className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#500000]/20 outline-none" value={data.paid || ""} onChange={e => setData({...data, paid: Number(e.target.value)})} placeholder="0" />
             </div>
           </div>
 
           <div className="pt-4 border-t border-gray-100 flex justify-end">
-            <button onClick={handlePrint} className="px-6 py-2.5 bg-[#7B1F2E] text-white font-bold rounded-lg shadow-md hover:bg-[#3D0F17] transition-all flex items-center gap-2">
+            <button onClick={handlePrint} className="px-6 py-2.5 bg-[#500000] text-white font-bold rounded-lg shadow-md hover:bg-[#39000D] transition-all flex items-center gap-2">
               <Receipt size={16} /> Print / Save as PDF
             </button>
           </div>
         </div>
 
         {/* Invoice Preview (Printed) */}
-        <div id="printable-receipt" className="bg-white p-10 rounded-2xl shadow-lg border border-gray-100 print:shadow-none print:border-none print:p-0 relative mx-auto w-full max-w-3xl min-h-[800px]">
+        <div id="printable-receipt" className="brand-card-surface p-10 rounded-2xl shadow-lg border border-brand-card-edge print:shadow-none print:border-none print:p-0 relative mx-auto w-full max-w-3xl min-h-[800px]">
           <div className="absolute inset-0 bg-white z-0 rounded-2xl print:rounded-none"></div>
           
           <div className="relative z-10 h-full flex flex-col">
             {/* Header */}
-            <div className="flex justify-between items-start border-b-2 border-[#7B1F2E] pb-6 mb-8">
+            <div className="flex justify-between items-start border-b-2 border-[#500000] pb-6 mb-8">
               <div className="flex items-center gap-4">
-                <img src="/mainlogo.png" alt="Rizqara Global Education" className="h-16 object-contain" />
+                <OptimizedImage src="/mainlogo.webp" alt="Rizqara Global Education" className="h-16 object-contain" />
                 <div>
-                  <h1 className="text-2xl font-black text-[#7B1F2E] tracking-tight uppercase">Rizqara Global Education</h1>
+                  <h1 className="text-2xl font-black text-[#500000] tracking-tight uppercase">Rizqara Global Education</h1>
                   <p className="text-sm text-gray-500 font-medium tracking-wide">Your Gateway to Global Success</p>
                 </div>
               </div>
@@ -2484,7 +2700,7 @@ function ReceiptGenerator() {
 
             {/* Services */}
             <div className="flex-1">
-              <h3 className="text-sm font-bold text-[#7B1F2E] uppercase tracking-wider mb-3 border-b pb-2">Description of Services</h3>
+              <h3 className="text-sm font-bold text-[#500000] uppercase tracking-wider mb-3 border-b pb-2">Description of Services</h3>
               <div className="p-4 border rounded-xl border-gray-200 bg-white min-h-[120px] whitespace-pre-wrap text-sm text-gray-700 leading-relaxed">
                 {data.services || "Enter services provided..."}
               </div>
@@ -2508,8 +2724,8 @@ function ReceiptGenerator() {
                 <div className="flex justify-between items-center pt-1">
                   {due > 0 ? (
                     <>
-                      <span className="font-black text-lg text-[#7B1F2E] uppercase">Total Due:</span>
-                      <span className="font-black text-xl text-[#7B1F2E]">
+                      <span className="font-black text-lg text-[#500000] uppercase">Total Due:</span>
+                      <span className="font-black text-xl text-[#500000]">
                         {data.currency === "BDT" ? "৳" : "$"} {due.toLocaleString()}
                       </span>
                     </>
@@ -2683,17 +2899,17 @@ function ExpenseManagement({ showToast }: any) {
           </div>
           <button
             onClick={() => setShowModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#7B1F2E] text-white text-sm rounded-lg font-medium transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#7B1F2E30]"
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#500000] text-white text-sm rounded-lg font-medium transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#50000030]"
           >
             <Plus size={14} /> Add Expense
           </button>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="brand-card-surface rounded-xl shadow-sm border border-brand-card-edge overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead style={{ backgroundColor: "#FDF8F5" }}>
+            <thead style={{ backgroundColor: "#FDF5F7" }}>
               <tr>
                 {["Expense Title", "Category", "Amount", "Currency", "Date", "Notes", "Actions"].map((h) => (
                   <th key={h} className="text-left px-4 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wider">{h}</th>
@@ -2732,7 +2948,7 @@ function ExpenseManagement({ showToast }: any) {
                           });
                           setShowModal(true);
                         }}
-                        className="p-1.5 rounded hover:bg-gray-100 text-gray-500 transition animate-all hover:text-[#7B1F2E]"
+                        className="p-1.5 rounded hover:bg-gray-100 text-gray-500 transition animate-all hover:text-[#500000]"
                       >
                         <Edit size={13} />
                       </button>
@@ -2790,7 +3006,7 @@ function ExpenseManagement({ showToast }: any) {
                   value={form.title}
                   onChange={(e) => setForm((p: any) => ({ ...p, title: e.target.value }))}
                   placeholder="e.g., Office Rent, Facebook Ads, Internet Bill"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#7B1F2E]/20 bg-white text-gray-850"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#500000]/20 bg-white text-gray-850"
                 />
               </div>
               
@@ -2803,7 +3019,7 @@ function ExpenseManagement({ showToast }: any) {
                     value={form.amount}
                     onChange={(e) => setForm((p: any) => ({ ...p, amount: e.target.value }))}
                     placeholder="0"
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#7B1F2E]/20 bg-white text-gray-850"
+                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#500000]/20 bg-white text-gray-850"
                   />
                 </div>
                 <div>
@@ -2811,7 +3027,7 @@ function ExpenseManagement({ showToast }: any) {
                   <select
                     value={form.currency}
                     onChange={(e) => setForm((p: any) => ({ ...p, currency: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#7B1F2E]/20 bg-white text-gray-850"
+                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#500000]/20 bg-white text-gray-850"
                   >
                     <option value="BDT">BDT (৳)</option>
                     <option value="USD">USD ($)</option>
@@ -2825,7 +3041,7 @@ function ExpenseManagement({ showToast }: any) {
                   <select
                     value={form.category}
                     onChange={(e) => setForm((p: any) => ({ ...p, category: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#7B1F2E]/20 bg-white text-gray-850"
+                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#500000]/20 bg-white text-gray-850"
                   >
                     <option value="Marketing">Marketing / Ads</option>
                     <option value="Rent">Office Rent</option>
@@ -2843,7 +3059,7 @@ function ExpenseManagement({ showToast }: any) {
                     type="date"
                     value={form.date}
                     onChange={(e) => setForm((p: any) => ({ ...p, date: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#7B1F2E]/20 bg-white text-gray-850"
+                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#500000]/20 bg-white text-gray-850"
                   />
                 </div>
               </div>
@@ -2855,14 +3071,14 @@ function ExpenseManagement({ showToast }: any) {
                   onChange={(e) => setForm((p: any) => ({ ...p, notes: e.target.value }))}
                   placeholder="Enter any additional remarks or details here..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#7B1F2E]/20 bg-white text-gray-850 resize-none"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#500000]/20 bg-white text-gray-850 resize-none"
                 />
               </div>
             </div>
             <div className="flex gap-2 mt-6 border-t pt-4">
               <button
                 onClick={handleSave}
-                className="flex-1 py-2.5 bg-[#7B1F2E] text-white rounded-lg font-semibold text-sm transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#7B1F2E30]"
+                className="flex-1 py-2.5 bg-[#500000] text-white rounded-lg font-semibold text-sm transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#50000030]"
               >
                 {editItem ? "Update Record" : "Add Expense"}
               </button>

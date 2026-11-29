@@ -17,7 +17,7 @@ const paymentSchema = new mongoose.Schema({
   },
   method: {
     type: String,
-    enum: ['Stripe', 'PayPal', 'Wise', 'Card Payment', 'Bank Transfer', 'BKash', 'Nagad', 'Rocket'],
+    enum: ['Stripe', 'PayPal', 'Wise', 'Card Payment', 'Bank Transfer', 'BKash', 'Nagad', 'Rocket', 'SSLCommerz'],
     required: true
   },
   transactionId: {
@@ -31,8 +31,16 @@ const paymentSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['pending', 'accepted', 'rejected'],
+    enum: ['pending', 'accepted', 'rejected', 'failed', 'cancelled'],
     default: 'pending'
+  },
+  // Online (SSLCommerz) payments: details returned by the gateway after validation.
+  gateway: {
+    valId: String,
+    bankTranId: String,
+    cardType: String,
+    paidAmount: Number,
+    validatedAt: Date
   },
   createdAt: {
     type: Date,

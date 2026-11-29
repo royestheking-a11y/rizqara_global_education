@@ -39,10 +39,10 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex" style={{ backgroundColor: "#FDF8F5" }}>
+    <div className="min-h-screen flex" style={{ backgroundColor: "#FDF5F7" }}>
       {/* Left */}
-      <div className="hidden lg:flex lg:w-1/2 relative" style={{ background: "linear-gradient(135deg, #7B1F2E 0%, #3D0F17 100%)" }}>
-        <div className="absolute inset-0 bg-cover bg-center opacity-10" style={{ backgroundImage: "url(/singup.jpg)" }} />
+      <div className="hidden lg:flex lg:w-1/2 relative" style={{ background: "linear-gradient(135deg, #500000 0%, #39000D 100%)" }}>
+        <div className="absolute inset-0 bg-cover bg-center opacity-10" style={{ backgroundImage: "url(/singup.webp)" }} />
         <div className="relative z-10 flex flex-col justify-center p-16 text-white">
           <Logo variant="light" size="lg" className="mb-8" />
           <h2 className="text-3xl font-black mb-4" style={{ lineHeight: 1.2 }}>
@@ -79,21 +79,21 @@ export default function Register() {
             </div>
             <Link 
               to="/" 
-              className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500 hover:text-[#7B1F2E] transition-colors py-2 px-3 rounded-lg border border-gray-100 hover:border-[#7B1F2E30] hover:bg-[#7B1F2E05]"
+              className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500 hover:text-[#500000] transition-colors py-2 px-3 rounded-lg border border-gray-100 hover:border-[#50000030] hover:bg-[#50000005]"
             >
               <Home size={14} />
               Back to Website
             </Link>
           </div>
           <h1 className="text-2xl font-bold text-gray-900 mb-1">Create Free Account</h1>
-          <p className="text-gray-500 mb-6 text-sm">Already have an account? <Link to="/login" className="font-semibold" style={{ color: "#7B1F2E" }}>Sign in</Link></p>
+          <p className="text-gray-500 mb-6 text-sm">Already have an account? <Link to="/login" className="font-semibold" style={{ color: "#500000" }}>Sign in</Link></p>
 
           {/* Step Indicator */}
           <div className="flex items-center mb-7">
             {["Basic Info", "Academic Profile", "Confirm"].map((label, i) => (
               <div key={i} className="flex items-center flex-1">
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${step > i + 1 ? "bg-green-500 text-white" : step === i + 1 ? "text-white" : "bg-gray-200 text-gray-500"}`}
-                  style={step === i + 1 ? { backgroundColor: "#7B1F2E" } : {}}>
+                  style={step === i + 1 ? { backgroundColor: "#500000" } : {}}>
                   {step > i + 1 ? <CheckCircle size={14} /> : i + 1}
                 </div>
                 <div className="flex-1 hidden sm:flex flex-col ml-2">
@@ -110,26 +110,26 @@ export default function Register() {
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">Full Name *</label>
-                <input value={form.name} onChange={e => update("name", e.target.value)} placeholder="e.g., Md. Karim Hossain" className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]" />
+                <input value={form.name} onChange={e => update("name", e.target.value)} placeholder="e.g., Md. Karim Hossain" className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#50000012]" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">Email Address *</label>
-                <input type="email" value={form.email} onChange={e => update("email", e.target.value)} placeholder="your@email.com" className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]" />
+                <input type="email" value={form.email} onChange={e => update("email", e.target.value)} placeholder="your@email.com" className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#50000012]" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">Phone / WhatsApp *</label>
-                <input value={form.phone} onChange={e => update("phone", e.target.value)} placeholder="+880 1725-350352" className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]" />
+                <input value={form.phone} onChange={e => update("phone", e.target.value)} placeholder="+880 1725-350352" className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#50000012]" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">Password *</label>
                 <div className="relative">
-                  <input type={showPass ? "text" : "password"} value={form.password} onChange={e => update("password", e.target.value)} placeholder="Min 6 characters" className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12] pr-11" />
+                  <input type={showPass ? "text" : "password"} value={form.password} onChange={e => update("password", e.target.value)} placeholder="Min 6 characters" className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#50000012] pr-11" />
                   <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
                     {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
               </div>
-              <button onClick={handleNext} className="w-full py-3.5 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 hover:opacity-90 transition" style={{ backgroundColor: "#7B1F2E" }}>
+              <button onClick={handleNext} className="w-full py-3.5 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 hover:opacity-90 transition" style={{ backgroundColor: "#500000" }}>
                 Continue <ArrowRight size={16} />
               </button>
             </div>
@@ -139,64 +139,64 @@ export default function Register() {
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">Current Education Level</label>
-                <select value={form.educationLevel} onChange={e => update("educationLevel", e.target.value)} className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]">
+                <select value={form.educationLevel} onChange={e => update("educationLevel", e.target.value)} className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#50000012]">
                   <option value="">Select level</option>
                   {["HSC Completed", "O Level / A Level", "Bachelor's (Ongoing)", "Bachelor's (Completed)", "Master's (Ongoing)", "Master's (Completed)"].map(l => <option key={l} value={l}>{l}</option>)}
                 </select>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">GPA / CGPA / Result</label>
-                <input value={form.gpa} onChange={e => update("gpa", e.target.value)} placeholder="e.g., 4.83, 3.5, 75%" className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]" />
+                <input value={form.gpa} onChange={e => update("gpa", e.target.value)} placeholder="e.g., 4.83, 3.5, 75%" className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#50000012]" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">Target Degree</label>
-                <select value={form.targetDegree} onChange={e => update("targetDegree", e.target.value)} className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]">
+                <select value={form.targetDegree} onChange={e => update("targetDegree", e.target.value)} className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#50000012]">
                   <option value="">Select degree</option>
                   {["Bachelor", "Master's", "PhD", "MBBS", "Foundation"].map(d => <option key={d} value={d}>{d}</option>)}
                 </select>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">Target Country</label>
-                <select value={form.targetCountry} onChange={e => update("targetCountry", e.target.value)} className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]">
+                <select value={form.targetCountry} onChange={e => update("targetCountry", e.target.value)} className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#50000012]">
                   <option value="">Select country</option>
                   {["Hungary", "Japan", "Romania", "Russia", "Turkey", "Saudi Arabia", "China", "Germany", "South Korea", "Multiple Countries"].map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">Target Subject</label>
-                <input value={form.targetSubject} onChange={e => update("targetSubject", e.target.value)} placeholder="e.g., Engineering, MBBS, Business" className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]" />
+                <input value={form.targetSubject} onChange={e => update("targetSubject", e.target.value)} placeholder="e.g., Engineering, MBBS, Business" className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#50000012]" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">IELTS Status</label>
-                <select value={form.ieltsStatus} onChange={e => update("ieltsStatus", e.target.value)} className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]">
+                <select value={form.ieltsStatus} onChange={e => update("ieltsStatus", e.target.value)} className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#50000012]">
                   <option value="">Select status</option>
                   {["No IELTS", "Planning to take IELTS", "IELTS 5.0-5.5", "IELTS 6.0-6.5", "IELTS 7.0+"].map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">Budget</label>
-                <select value={form.budget} onChange={e => update("budget", e.target.value)} className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]">
+                <select value={form.budget} onChange={e => update("budget", e.target.value)} className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#50000012]">
                   <option value="">Select budget</option>
                   {["Want fully funded (0 budget)", "Up to 2 lakh BDT", "Up to 5 lakh BDT", "Up to 10 lakh BDT", "Unlimited"].map(b => <option key={b} value={b}>{b}</option>)}
                 </select>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">Passport Status</label>
-                <select value={form.passportStatus} onChange={e => update("passportStatus", e.target.value)} className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]">
+                <select value={form.passportStatus} onChange={e => update("passportStatus", e.target.value)} className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#50000012]">
                   <option value="">Select status</option>
                   {["Have Valid Passport", "Passport Expired", "No Passport Yet", "Applied for Passport"].map(p => <option key={p} value={p}>{p}</option>)}
                 </select>
               </div>
               <div className="flex gap-3">
                 <button onClick={() => setStep(1)} className="flex-1 py-3 border border-gray-200 rounded-xl text-sm text-gray-600 font-medium">Back</button>
-                <button onClick={handleNext} className="flex-1 py-3 text-white font-semibold rounded-xl text-sm hover:opacity-90 transition" style={{ backgroundColor: "#7B1F2E" }}>Continue</button>
+                <button onClick={handleNext} className="flex-1 py-3 text-white font-semibold rounded-xl text-sm hover:opacity-90 transition" style={{ backgroundColor: "#500000" }}>Continue</button>
               </div>
             </div>
           )}
 
           {step === 3 && (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="p-4 rounded-xl" style={{ backgroundColor: "#FDF8F5", border: "1px solid #7B1F2E20" }}>
+              <div className="p-4 rounded-xl" style={{ backgroundColor: "#FDF5F7", border: "1px solid #50000020" }}>
                 <h4 className="font-bold text-gray-900 mb-3 text-sm">Review Your Profile</h4>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   {[
@@ -229,7 +229,7 @@ export default function Register() {
               <label className="flex items-start gap-2">
                 <input type="checkbox" required className="mt-0.5" />
                 <span className="text-xs text-gray-500">
-                  I agree to the <Link to="/terms" className="underline" style={{ color: "#7B1F2E" }}>Terms of Service</Link> and <Link to="/privacy" className="underline" style={{ color: "#7B1F2E" }}>Privacy Policy</Link>. I understand this platform is for educational guidance purposes.
+                  I agree to the <Link to="/terms" className="underline" style={{ color: "#500000" }}>Terms of Service</Link> and <Link to="/privacy" className="underline" style={{ color: "#500000" }}>Privacy Policy</Link>. I understand this platform is for educational guidance purposes.
                 </span>
               </label>
 
@@ -238,7 +238,7 @@ export default function Register() {
                 <button 
                   type="submit" 
                   disabled={loading} 
-                  className="flex-1 py-3.5 bg-[#7B1F2E] text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-60 shadow-lg shadow-[#7B1F2E20] transition active:scale-[0.98]"
+                  className="flex-1 py-3.5 bg-[#500000] text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-60 shadow-lg shadow-[#50000020] transition active:scale-[0.98]"
                 >
                   {loading ? (
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

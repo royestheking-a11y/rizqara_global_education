@@ -17,31 +17,50 @@ if (process.env.CLOUDINARY_URL) {
   console.log("Cloudinary configured using keys (Secure Mode)");
 }
 
+const ALLOWED_EXTENSIONS = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  avif: 'image/avif',
+  heic: 'image/heic',
+  heif: 'image/heif',
+  pdf: 'application/pdf',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+};
+
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: async (req, file) => {
     const extension = file.originalname.split('.').pop().toLowerCase();
+    const isImage = file.mimetype.startsWith('image/');
     const baseName = file.originalname.replace(/\.[^.]*$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 60);
     return {
       folder: 'rizqara',
-      format: extension,
-      resource_type: 'auto',
+      format: isImage ? 'webp' : extension,
+      resource_type: isImage ? 'image' : 'auto',
+      ...(isImage && {
+        transformation: {
+          quality: req.user?.role === 'admin' ? 'auto:good' : 'auto:best',
+          ...(['gif', 'webp', 'png'].includes(extension) && { flags: 'awebp' })
+        }
+      }),
       public_id: `${Date.now()}-${baseName}`
     };
   }
 });
 
 // Images, PDFs and Word documents only, up to 5 MB each.
-const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf', 'doc', 'docx'];
-const ALLOWED_MIME = /^(image\/(jpeg|png|webp|gif)|application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document)$/;
 
 const upload = multer({
   storage: storage,
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const extension = file.originalname.split('.').pop().toLowerCase();
-    if (ALLOWED_EXTENSIONS.includes(extension) && ALLOWED_MIME.test(file.mimetype)) return cb(null, true);
-    cb(new Error('Only JPG, PNG, WebP, GIF, PDF, DOC and DOCX files are allowed'));
+    if (ALLOWED_EXTENSIONS[extension] === file.mimetype) return cb(null, true);
+    cb(new Error('Upload a JPG, PNG, WebP, GIF, AVIF, HEIC/HEIF, PDF, DOC or DOCX file'));
   }
 });
 

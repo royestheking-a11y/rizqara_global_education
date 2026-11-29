@@ -1,0 +1,212 @@
+{
+  "united-kingdom": {
+    "alt": "Palace of Westminster on the River Thames, London",
+    "title": "Palace of Westminster as seen from Westminster Bridge",
+    "author": "ThatsTheBoss",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Palace_of_Westminster_as_seen_from_Westminster_Bridge.jpg",
+    "slug": "united-kingdom",
+    "position": "center"
+  },
+  "japan": {
+    "alt": "Mount Fuji, Japan",
+    "title": "View of Mount Fuji from Ōwakudani 20211202",
+    "author": "Suicasmo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg",
+    "slug": "japan",
+    "position": "center 55%"
+  },
+  "spain": {
+    "alt": "Plaza de España in Seville, Spain",
+    "title": "Plaza de España (Sevilla) - 01",
+    "author": "Carlos Delgado",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Plaza_de_Espa%C3%B1a_(Sevilla)_-_01.jpg",
+    "slug": "spain",
+    "position": "center"
+  },
+  "hungary": {
+    "alt": "Hungarian Parliament Building in Budapest, Hungary",
+    "title": "Hungarian Parliament Building from across the Danube, 2025-01-11",
+    "author": "Kilyann Le Hen",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hungarian_Parliament_Building_from_across_the_Danube,_2025-01-11.jpg",
+    "slug": "hungary",
+    "position": "center"
+  },
+  "switzerland": {
+    "alt": "Lake Lucerne and the Swiss Alps",
+    "title": "Vierwaldstaettersee",
+    "author": "Ttrainer",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vierwaldstaettersee.jpg",
+    "slug": "switzerland",
+    "position": "center 55%"
+  },
+  "russia": {
+    "alt": "Peterhof Palace in Saint Petersburg, Russia",
+    "title": "Peterhof Palace, Saint Petersburg, Russia (44408938295)",
+    "author": "Ninara from Helsinki, Finland",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Peterhof_Palace,_Saint_Petersburg,_Russia_(44408938295).jpg",
+    "slug": "russia",
+    "position": "center"
+  },
+  "australia": {
+    "alt": "Sydney Opera House in Sydney, Australia",
+    "title": "Sydney Opera House 2026",
+    "author": "BAVhah",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_2026.jpg",
+    "slug": "australia",
+    "position": "center 58%"
+  },
+  "romania": {
+    "alt": "Corvin Castle in Hunedoara, Romania",
+    "title": "Hunedoara castle",
+    "author": "Paszczur01",
+    "license": "CC BY-SA 3.0 ro",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/ro/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Hunedoara_castle.jpg",
+    "slug": "romania",
+    "position": "center"
+  },
+  "saudi-arabia": {
+    "alt": "Cityscape of Riyadh, Saudi Arabia",
+    "title": "Riyadh Skyline",
+    "author": "B.alotaby",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Riyadh_Skyline.jpg",
+    "slug": "saudi-arabia",
+    "position": "center"
+  },
+  "netherlands": {
+    "alt": "Historic canal houses in Amsterdam, Netherlands",
+    "title": "Imagen de los canales concéntricos en Ámsterdam",
+    "author": "Andrés Barrios",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Imagen_de_los_canales_conc%C3%A9ntricos_en_%C3%81msterdam.png",
+    "slug": "netherlands",
+    "position": "center"
+  },
+  "turkey": {
+    "alt": "Hagia Sophia in Istanbul, Türkiye",
+    "title": "Hagia Sophia (228968325)",
+    "author": "Adli Wahid",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_(228968325).jpeg",
+    "slug": "turkey",
+    "position": "center"
+  },
+  "china": {
+    "alt": "Great Wall of China",
+    "title": "The Great Wall of China at Jinshanling-edit",
+    "author": "Severin.stalder",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Great_Wall_of_China_at_Jinshanling-edit.jpg",
+    "slug": "china",
+    "position": "center"
+  },
+  "germany": {
+    "alt": "Brandenburg Gate in Berlin, Germany",
+    "title": "Brandenburger Tor abends",
+    "author": "Thomas Wolf , www.foto-tw.de",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_abends.jpg",
+    "slug": "germany",
+    "position": "center"
+  },
+  "canada": {
+    "alt": "Moraine Lake in the Canadian Rockies",
+    "title": "Moraine Lake 17092005",
+    "author": "Gorgo",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg",
+    "slug": "canada",
+    "position": "center"
+  },
+  "singapore": {
+    "alt": "Gardens by the Bay in Singapore",
+    "title": "Supertree Grove, Gardens by the Bay, Singapore - 20120712-02",
+    "author": "Shiny Things .",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Supertree_Grove,_Gardens_by_the_Bay,_Singapore_-_20120712-02.jpg",
+    "slug": "singapore",
+    "position": "center"
+  },
+  "italy": {
+    "alt": "The Colosseum in Rome, Italy",
+    "title": "Colosseo 2020",
+    "author": "FeaturedPics",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg",
+    "slug": "italy",
+    "position": "center"
+  },
+  "france": {
+    "alt": "Mont-Saint-Michel in Normandy, France",
+    "title": "Mont-Saint-Michel vu du ciel",
+    "author": "Amaustan",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mont-Saint-Michel_vu_du_ciel.jpg",
+    "slug": "france",
+    "position": "center"
+  },
+  "usa": {
+    "alt": "Golden Gate Bridge in San Francisco, United States",
+    "title": "Golden Gate Bridge as seen from Battery East",
+    "author": "Frank Schulenburg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Battery_East.jpg",
+    "slug": "usa",
+    "position": "center 50%"
+  },
+  "new-zealand": {
+    "alt": "Milford Sound in New Zealand",
+    "title": "Milford Sound (New Zealand)",
+    "author": "Maros M r a z ( Maros )",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Milford_Sound_(New_Zealand).JPG",
+    "slug": "new-zealand",
+    "position": "center"
+  },
+  "malaysia": {
+    "alt": "Cityscape of Kuala Lumpur, Malaysia",
+    "title": "Bukit Bintang junction in 2024 2",
+    "author": "Renek78",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Bukit_Bintang_junction_in_2024_2.jpg",
+    "slug": "malaysia",
+    "position": "center"
+  },
+  "south-korea": {
+    "alt": "Seoraksan National Park, South Korea",
+    "title": "Dinosaur Ridge of Seoraksan",
+    "author": "Taewangkorea",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dinosaur_Ridge_of_Seoraksan.jpg",
+    "slug": "south-korea",
+    "position": "center"
+  }
+}

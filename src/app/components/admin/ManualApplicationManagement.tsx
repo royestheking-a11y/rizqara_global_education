@@ -28,7 +28,7 @@ function StatusArrowFlow({ status }: { status: string }) {
           <div key={step} className="flex items-center gap-1">
             <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded transition-all uppercase tracking-wider ${
               isActive 
-                ? "bg-[#7B1F2E] text-white shadow-sm ring-1 ring-[#7B1F2E50]" 
+                ? "bg-[#500000] text-white shadow-sm ring-1 ring-[#50000050]"
                 : isPast 
                   ? "bg-green-50 text-green-700 border border-green-200" 
                   : "bg-gray-100 text-gray-400"
@@ -285,7 +285,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
   if (loading && records.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <div className="w-10 h-10 border-4 border-[#7B1F2E] border-t-transparent rounded-full animate-spin mb-4" />
+        <div className="w-10 h-10 border-4 border-[#500000] border-t-transparent rounded-full animate-spin mb-4" />
         <p className="text-sm font-medium text-gray-500">Loading manual applications...</p>
       </div>
     );
@@ -298,8 +298,8 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         
         {/* Today's Stats */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-all relative overflow-hidden group">
-          <div className="absolute top-0 right-0 p-3 bg-red-50 text-[#7B1F2E] rounded-bl-2xl opacity-80 group-hover:opacity-100 transition-opacity">
+        <div className="brand-card-surface rounded-2xl p-5 shadow-sm border border-brand-card-edge hover:shadow-md transition-all relative overflow-hidden group">
+          <div className="absolute top-0 right-0 p-3 bg-red-50 text-[#500000] rounded-bl-2xl opacity-80 group-hover:opacity-100 transition-opacity">
             <Clock size={16} />
           </div>
           <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Today's Applications</p>
@@ -309,7 +309,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
           </div>
           <div className="mt-4 pt-3 border-t border-gray-50 flex justify-between items-center">
             <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Today's Payments</span>
-            <span className="text-sm font-extrabold text-[#7B1F2E]">
+            <span className="text-sm font-extrabold text-[#500000]">
               {stats?.daily?.revenue > 0 && stats?.daily?.revenueBDT > 0 ? (
                 <span>${stats.daily.revenue.toLocaleString()} / ৳{stats.daily.revenueBDT.toLocaleString()}</span>
               ) : stats?.daily?.revenueBDT > 0 ? (
@@ -322,7 +322,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
         </div>
 
         {/* Monthly Stats */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-all relative overflow-hidden group">
+        <div className="brand-card-surface rounded-2xl p-5 shadow-sm border border-brand-card-edge hover:shadow-md transition-all relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-3 bg-green-50 text-green-700 rounded-bl-2xl opacity-80 group-hover:opacity-100 transition-opacity">
             <Calendar size={16} />
           </div>
@@ -346,8 +346,8 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
         </div>
 
         {/* Yearly Stats */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-all relative overflow-hidden group">
-          <div className="absolute top-0 right-0 p-3 bg-[#7B1F2E]/5 text-[#7B1F2E] rounded-bl-2xl opacity-80 group-hover:opacity-100 transition-opacity">
+        <div className="brand-card-surface rounded-2xl p-5 shadow-sm border border-brand-card-edge hover:shadow-md transition-all relative overflow-hidden group">
+          <div className="absolute top-0 right-0 p-3 bg-[#500000]/5 text-[#500000] rounded-bl-2xl opacity-80 group-hover:opacity-100 transition-opacity">
             <TrendingUp size={16} />
           </div>
           <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Yearly Summary</p>
@@ -357,7 +357,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
           </div>
           <div className="mt-4 pt-3 border-t border-gray-50 flex justify-between items-center">
             <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Yearly Revenue</span>
-            <span className="text-sm font-extrabold text-[#7B1F2E]">
+            <span className="text-sm font-extrabold text-[#500000]">
               {stats?.yearly?.revenue > 0 && stats?.yearly?.revenueBDT > 0 ? (
                 <span>${stats.yearly.revenue.toLocaleString()} / ৳{stats.yearly.revenueBDT.toLocaleString()}</span>
               ) : stats?.yearly?.revenueBDT > 0 ? (
@@ -372,7 +372,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
       </div>
 
       {/* Main Panel Search + Add */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 brand-card-surface p-4 rounded-2xl border border-brand-card-edge shadow-sm">
         <div>
           <h2 className="font-bold text-gray-900 text-base">Manual Applicants & Payments</h2>
           <p className="text-xs text-gray-500">Record and manage offline/WhatsApp student applications ({filtered.length})</p>
@@ -385,12 +385,12 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
               value={search} 
               onChange={e => setSearch(e.target.value)} 
               placeholder="Search by name, country..." 
-              className="pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none w-full sm:w-60 focus:ring-1 focus:ring-[#7B1F2E] transition-all bg-gray-50/50" 
+              className="pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none w-full sm:w-60 focus:ring-1 focus:ring-[#500000] transition-all bg-gray-50/50"
             />
           </div>
           <button 
             onClick={() => setShowAddModal(true)} 
-            className="flex items-center justify-center gap-1.5 px-4 py-2 bg-[#7B1F2E] text-white text-xs rounded-xl font-bold transition-all hover:opacity-90 active:scale-95 shadow-sm shadow-[#7B1F2E20]"
+            className="flex items-center justify-center gap-1.5 px-4 py-2 bg-[#500000] text-white text-xs rounded-xl font-bold transition-all hover:opacity-90 active:scale-95 shadow-sm shadow-[#50000020]"
           >
             <Plus size={14} /> Add Entry
           </button>
@@ -398,10 +398,10 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
       </div>
 
       {/* Manual Applications List Table */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="brand-card-surface rounded-2xl shadow-sm border border-brand-card-edge overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-[#FDF8F5] border-b border-gray-100">
+            <thead className="bg-[#FDF5F7] border-b border-gray-100">
               <tr>
                 <th className="px-5 py-3.5 font-bold text-gray-500 uppercase tracking-wider text-[10px]">Student / Contact</th>
                 <th className="px-5 py-3.5 font-bold text-gray-500 uppercase tracking-wider text-[10px]">Total Applications</th>
@@ -436,7 +436,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                   <tr key={record._id} className="hover:bg-gray-50/50 transition">
                     <td className="px-5 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-[#7B1F2E]/10 text-[#7B1F2E] flex items-center justify-center font-bold text-sm">
+                        <div className="w-8 h-8 rounded-xl bg-[#500000]/10 text-[#500000] flex items-center justify-center font-bold text-sm">
                           {record.name.charAt(0).toUpperCase()}
                         </div>
                         <div>
@@ -449,7 +449,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                       </div>
                     </td>
                     <td className="px-5 py-4 whitespace-nowrap">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#7B1F2E]/5 text-[#7B1F2E]">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#500000]/5 text-[#500000]">
                         {record.applications?.length || 0} Scholarship{record.applications?.length !== 1 ? 's' : ''}
                       </span>
                     </td>
@@ -458,7 +458,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                         <div>
                           <p className="font-bold text-gray-800">{latestApp.scholarship}</p>
                           <span className="text-[10px] text-gray-500 uppercase tracking-widest font-semibold flex items-center gap-1 mt-0.5">
-                            <Globe size={9} className="text-[#7B1F2E]" /> {latestApp.country}
+                            <Globe size={9} className="text-[#500000]" /> {latestApp.country}
                           </span>
                         </div>
                       ) : (
@@ -474,7 +474,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                     </td>
                     <td className="px-5 py-4 whitespace-nowrap">
                       <div>
-                        <p className="font-extrabold text-[#7B1F2E]">
+                        <p className="font-extrabold text-[#500000]">
                           {totalPaidUSD > 0 && totalPaidBDT > 0 ? (
                             <span>${totalPaidUSD.toLocaleString()} / ৳{totalPaidBDT.toLocaleString()}</span>
                           ) : totalPaidBDT > 0 ? (
@@ -493,7 +493,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                         <button 
                           onClick={() => setSelectedStudent(record)} 
                           title="View Details & Add Scholarship"
-                          className="p-1.5 rounded-lg bg-gray-50 hover:bg-[#7B1F2E]/10 hover:text-[#7B1F2E] text-gray-600 transition-colors"
+                          className="p-1.5 rounded-lg bg-gray-50 hover:bg-[#500000]/10 hover:text-[#500000] text-gray-600 transition-colors"
                         >
                           <Eye size={13} />
                         </button>
@@ -538,7 +538,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
             <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-5">
               <div>
                 <h3 className="font-black text-gray-900 text-base flex items-center gap-2">
-                  <User className="text-[#7B1F2E]" size={18} /> Add Student Manual Entry
+                  <User className="text-[#500000]" size={18} /> Add Student Manual Entry
                 </h3>
                 <p className="text-[10px] text-gray-500">Store manual applications received via WhatsApp or cash payments</p>
               </div>
@@ -553,8 +553,8 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
             <div className="space-y-4">
               
               {/* Profile details */}
-              <div className="bg-[#FDF8F5] p-4 rounded-2xl border border-[#7B1F2E]/5 space-y-3">
-                <h4 className="text-xs font-bold text-gray-800 uppercase tracking-widest border-l-2 border-[#7B1F2E] pl-2 mb-2">Student Profile Details</h4>
+              <div className="bg-[#FDF5F7] p-4 rounded-2xl border border-[#500000]/5 space-y-3">
+                <h4 className="text-xs font-bold text-gray-800 uppercase tracking-widest border-l-2 border-[#500000] pl-2 mb-2">Student Profile Details</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
                     <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Student Full Name *</label>
@@ -563,7 +563,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                       value={studentForm.name} 
                       onChange={e => setStudentForm(prev => ({ ...prev, name: e.target.value }))}
                       placeholder="e.g. Tanvir Rahman"
-                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#7B1F2E]"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#500000]"
                     />
                   </div>
                   <div>
@@ -573,7 +573,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                       value={studentForm.email} 
                       onChange={e => setStudentForm(prev => ({ ...prev, email: e.target.value }))}
                       placeholder="gmail / email address"
-                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#7B1F2E]"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#500000]"
                     />
                   </div>
                   <div className="md:col-span-2">
@@ -583,7 +583,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                       value={studentForm.phone} 
                       onChange={e => setStudentForm(prev => ({ ...prev, phone: e.target.value }))}
                       placeholder="e.g. +88017XXXXXXXX"
-                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#7B1F2E]"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#500000]"
                     />
                   </div>
                 </div>
@@ -600,7 +600,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                       value={studentForm.scholarship} 
                       onChange={e => setStudentForm(prev => ({ ...prev, scholarship: e.target.value }))}
                       placeholder="e.g. Chinese Government Scholarship"
-                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#7B1F2E]"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#500000]"
                     />
                   </div>
                   <div>
@@ -610,7 +610,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                       value={studentForm.country} 
                       onChange={e => setStudentForm(prev => ({ ...prev, country: e.target.value }))}
                       placeholder="e.g. China"
-                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#7B1F2E]"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#500000]"
                     />
                   </div>
                   <div className="md:col-span-2">
@@ -620,7 +620,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                       onChange={e => setStudentForm(prev => ({ ...prev, notes: e.target.value }))}
                       rows={2}
                       placeholder="Any specific note from WhatsApp conversation..."
-                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#7B1F2E] resize-none"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#500000] resize-none"
                     />
                   </div>
                   <div>
@@ -628,7 +628,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                     <select 
                       value={studentForm.status} 
                       onChange={e => setStudentForm(prev => ({ ...prev, status: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs bg-white focus:outline-none focus:border-[#7B1F2E]"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs bg-white focus:outline-none focus:border-[#500000]"
                     >
                       {["Pending", "Processing", "Submitted", "Completed", "Rejected"].map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
@@ -645,7 +645,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                     <select 
                       value={studentForm.paymentCurrency || "USD"} 
                       onChange={e => setStudentForm(prev => ({ ...prev, paymentCurrency: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs bg-white focus:outline-none focus:border-[#7B1F2E]"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs bg-white focus:outline-none focus:border-[#500000]"
                     >
                       <option value="USD">USD ($)</option>
                       <option value="BDT">BDT (৳)</option>
@@ -657,7 +657,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                       type="number" 
                       value={studentForm.paymentAmount} 
                       onChange={e => setStudentForm(prev => ({ ...prev, paymentAmount: Number(e.target.value) }))}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#7B1F2E]"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#500000]"
                     />
                   </div>
                   <div>
@@ -665,7 +665,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                     <select 
                       value={studentForm.paymentMethod} 
                       onChange={e => setStudentForm(prev => ({ ...prev, paymentMethod: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs bg-white focus:outline-none focus:border-[#7B1F2E]"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs bg-white focus:outline-none focus:border-[#500000]"
                     >
                       {['Stripe', 'PayPal', 'Wise', 'Bank Transfer', 'BKash', 'Nagad', 'Rocket', 'WhatsApp Manual', 'Cash'].map(m => <option key={m} value={m}>{m}</option>)}
                     </select>
@@ -675,7 +675,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                     <select 
                       value={studentForm.paymentStatus} 
                       onChange={e => setStudentForm(prev => ({ ...prev, paymentStatus: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs bg-white focus:outline-none focus:border-[#7B1F2E]"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs bg-white focus:outline-none focus:border-[#500000]"
                     >
                       {["Unpaid", "Pending", "Completed"].map(ps => <option key={ps} value={ps}>{ps}</option>)}
                     </select>
@@ -688,7 +688,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
             <div className="flex gap-3 mt-6">
               <button 
                 onClick={handleCreate} 
-                className="flex-1 py-3 bg-[#7B1F2E] text-white rounded-xl font-bold text-xs hover:opacity-90 active:scale-95 transition"
+                className="flex-1 py-3 bg-[#500000] text-white rounded-xl font-bold text-xs hover:opacity-90 active:scale-95 transition"
               >
                 Create Record
               </button>
@@ -707,7 +707,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
       {selectedStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
           <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden animate-zoom-in max-h-[90vh] flex flex-col">
-            <div className="relative h-24 bg-gradient-to-r from-[#7B1F2E] to-[#3D0F17] flex-shrink-0 flex items-center px-6">
+            <div className="relative h-24 bg-gradient-to-r from-[#500000] to-[#39000D] flex-shrink-0 flex items-center px-6">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-white/20 text-white flex items-center justify-center font-black text-2xl">
                   {selectedStudent.name.charAt(0).toUpperCase()}
@@ -744,14 +744,14 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
               </div>
 
               {/* Scholarship Applications Header */}
-              <div className="flex justify-between items-center border-l-4 border-[#7B1F2E] pl-3">
+              <div className="flex justify-between items-center border-l-4 border-[#500000] pl-3">
                 <div>
                   <h4 className="font-black text-gray-900 text-sm">Scholarship Applications</h4>
                   <p className="text-[10px] text-gray-500">Manage or update student's manual scholarship requests</p>
                 </div>
                 <button 
                   onClick={() => setShowAddAppModal(true)}
-                  className="px-3 py-1.5 bg-[#7B1F2E] text-white text-[10px] font-bold rounded-lg hover:opacity-90 flex items-center gap-1 transition"
+                  className="px-3 py-1.5 bg-[#500000] text-white text-[10px] font-bold rounded-lg hover:opacity-90 flex items-center gap-1 transition"
                 >
                   <Plus size={12} /> Apply Another
                 </button>
@@ -767,7 +767,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                       <div>
                         <h5 className="font-extrabold text-gray-900 text-sm">{app.scholarship}</h5>
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-gray-500 mt-0.5 uppercase tracking-wider">
-                          <Globe size={11} className="text-[#7B1F2E]" /> {app.country}
+                          <Globe size={11} className="text-[#500000]" /> {app.country}
                         </span>
                       </div>
                       <button 
@@ -792,7 +792,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                         <select 
                           value={app.status} 
                           onChange={e => handleUpdateAppStatus(app._id, { status: e.target.value })}
-                          className="px-2 py-1 border border-gray-200 rounded-lg text-[11px] font-bold bg-white focus:outline-none focus:border-[#7B1F2E]"
+                          className="px-2 py-1 border border-gray-200 rounded-lg text-[11px] font-bold bg-white focus:outline-none focus:border-[#500000]"
                         >
                           {["Pending", "Processing", "Submitted", "Completed", "Rejected"].map(s => <option key={s} value={s}>{s}</option>)}
                         </select>
@@ -915,7 +915,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                   value={newAppForm.scholarship} 
                   onChange={e => setNewAppForm(prev => ({ ...prev, scholarship: e.target.value }))}
                   placeholder="e.g. CSC Chinese Government Scholarship"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#7B1F2E]"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#500000]"
                 />
               </div>
 
@@ -926,7 +926,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                   value={newAppForm.country} 
                   onChange={e => setNewAppForm(prev => ({ ...prev, country: e.target.value }))}
                   placeholder="e.g. China"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#7B1F2E]"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#500000]"
                 />
               </div>
 
@@ -937,7 +937,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                   onChange={e => setNewAppForm(prev => ({ ...prev, notes: e.target.value }))}
                   rows={2}
                   placeholder="Any remarks..."
-                  className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#7B1F2E] resize-none"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#500000] resize-none"
                 />
               </div>
 
@@ -1001,7 +1001,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
             <div className="flex gap-2.5 mt-5">
               <button 
                 onClick={handleAddScholarship} 
-                className="flex-1 py-2.5 bg-[#7B1F2E] text-white rounded-xl text-xs font-bold hover:opacity-90 active:scale-95 transition"
+                className="flex-1 py-2.5 bg-[#500000] text-white rounded-xl text-xs font-bold hover:opacity-90 active:scale-95 transition"
               >
                 Apply Scholarship
               </button>
@@ -1040,7 +1040,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                   type="text" 
                   value={editStudentForm.name} 
                   onChange={e => setEditStudentForm(prev => ({ ...prev, name: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#7B1F2E]"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#500000]"
                 />
               </div>
 
@@ -1050,7 +1050,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                   type="email" 
                   value={editStudentForm.email} 
                   onChange={e => setEditStudentForm(prev => ({ ...prev, email: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#7B1F2E]"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#500000]"
                 />
               </div>
 
@@ -1060,7 +1060,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
                   type="text" 
                   value={editStudentForm.phone} 
                   onChange={e => setEditStudentForm(prev => ({ ...prev, phone: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#7B1F2E]"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#500000]"
                 />
               </div>
             </div>
@@ -1068,7 +1068,7 @@ export default function ManualApplicationManagement({ showToast }: { showToast: 
             <div className="flex gap-2.5 mt-5">
               <button 
                 onClick={handleEditStudentInfo} 
-                className="flex-1 py-2.5 bg-[#7B1F2E] text-white rounded-xl text-xs font-bold hover:opacity-90 active:scale-95 transition"
+                className="flex-1 py-2.5 bg-[#500000] text-white rounded-xl text-xs font-bold hover:opacity-90 active:scale-95 transition"
               >
                 Update Profile
               </button>

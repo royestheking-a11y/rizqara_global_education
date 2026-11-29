@@ -34,12 +34,12 @@ export default function Login() {
 
 
   return (
-    <div className="min-h-screen flex" style={{ backgroundColor: "#FDF8F5" }}>
+    <div className="min-h-screen flex" style={{ backgroundColor: "#FDF5F7" }}>
       {/* Left Side - Visual */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden" style={{ background: "linear-gradient(135deg, #7B1F2E 0%, #3D0F17 100%)" }}>
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden" style={{ background: "linear-gradient(135deg, #500000 0%, #39000D 100%)" }}>
         <div
           className="absolute inset-0 bg-cover bg-center opacity-30"
-          style={{ backgroundImage: "url('/log in.png')" }}
+          style={{ backgroundImage: "url('/log in.webp')" }}
         />
         <div className="absolute top-0 right-0 w-64 h-64 rounded-full opacity-10 border-8 border-white -translate-y-1/3 translate-x-1/3" />
         <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full opacity-5 border-8 border-white translate-y-1/3 -translate-x-1/3" />
@@ -79,7 +79,7 @@ export default function Login() {
             </div>
             <Link 
               to="/" 
-              className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500 hover:text-[#7B1F2E] transition-colors py-2 px-3 rounded-lg border border-gray-100 hover:border-[#7B1F2E30] hover:bg-[#7B1F2E05]"
+              className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500 hover:text-[#500000] transition-colors py-2 px-3 rounded-lg border border-gray-100 hover:border-[#50000030] hover:bg-[#50000005]"
             >
               <Home size={14} />
               Back to Website
@@ -87,7 +87,7 @@ export default function Login() {
           </div>
 
           <h1 className="text-2xl font-bold text-gray-900 mb-1">Sign in to your account</h1>
-          <p className="text-gray-500 mb-6 text-sm">Don't have an account? <Link to="/register" className="font-semibold" style={{ color: "#7B1F2E" }}>Create one free</Link></p>
+          <p className="text-gray-500 mb-6 text-sm">Don't have an account? <Link to="/register" className="font-semibold" style={{ color: "#500000" }}>Create one free</Link></p>
 
 
 
@@ -107,7 +107,7 @@ export default function Login() {
                 placeholder="your@email.com"
                 required
                 className="w-full px-4 py-3 border rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
-                style={{ borderColor: "#e5e7eb", "--tw-ring-color": "#7B1F2E30" } as any}
+                style={{ borderColor: "#e5e7eb", "--tw-ring-color": "#50000030" } as any}
               />
             </div>
 
@@ -120,7 +120,7 @@ export default function Login() {
                   onChange={e => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full px-4 py-3 border rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12] pr-11"
+                  className="w-full px-4 py-3 border rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#50000012] pr-11"
                   style={{ borderColor: "#e5e7eb" }}
                 />
                 <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -134,15 +134,15 @@ export default function Login() {
                 <input type="checkbox" className="rounded" />
                 Remember me
               </label>
-              <button type="button" className="text-sm font-medium" style={{ color: "#7B1F2E" }}>
+              <Link to="/forgot-password" className="text-sm font-medium hover:underline" style={{ color: "#500000" }}>
                 Forgot password?
-              </button>
+              </Link>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 bg-[#7B1F2E] text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition hover:opacity-90 disabled:opacity-60 shadow-lg shadow-[#7B1F2E20] active:scale-[0.98]"
+              className="glass-login glass-login-primary flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold disabled:opacity-60"
             >
               {loading ? (
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -192,8 +192,8 @@ export default function Login() {
 
           <p className="text-center text-xs text-gray-400 mt-6">
             By signing in, you agree to our{" "}
-            <Link to="/terms" style={{ color: "#7B1F2E" }}>Terms of Service</Link> and{" "}
-            <Link to="/privacy" style={{ color: "#7B1F2E" }}>Privacy Policy</Link>
+            <Link to="/terms" style={{ color: "#500000" }}>Terms of Service</Link> and{" "}
+            <Link to="/privacy" style={{ color: "#500000" }}>Privacy Policy</Link>
           </p>
         </div>
       </div>

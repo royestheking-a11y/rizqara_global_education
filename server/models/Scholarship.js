@@ -35,7 +35,8 @@ const scholarshipSchema = new mongoose.Schema({
   airTicket: { type: Boolean, default: false },
   language: { type: String },
   isVerified: { type: Boolean, default: false },
-  rizqaraNote: { type: String }
+  rizqaraNote: { type: String },
+  lastVerified: { type: String }   // YYYY-MM-DD the details were last checked against the official source
 }, { timestamps: true });
 
 scholarshipSchema.pre('validate', function() {

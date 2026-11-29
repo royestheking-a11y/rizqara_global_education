@@ -3,8 +3,8 @@ import { Shield, FileText, RefreshCw, ChevronRight } from "lucide-react";
 import { SEO } from "../components/SEO";
 
 const LegalLayout = ({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) => (
-  <div className="min-h-screen" style={{ backgroundColor: "#FDF8F5" }}>
-    <div style={{ background: "linear-gradient(135deg, #7B1F2E, #3D0F17)" }} className="py-12">
+  <div className="min-h-screen" style={{ backgroundColor: "#FDF5F7" }}>
+    <div style={{ background: "linear-gradient(135deg, #500000, #39000D)" }} className="py-12">
       <div className="max-w-4xl mx-auto px-4 text-center">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 mb-4 text-white">
           {icon}
@@ -19,13 +19,13 @@ const LegalLayout = ({ title, icon, children }: { title: string; icon: React.Rea
     </div>
     
     <div className="max-w-3xl mx-auto px-4 py-12">
-      <div className="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-gray-100">
+      <div className="brand-card-surface rounded-3xl p-8 md:p-12 shadow-sm border border-brand-card-edge">
         <div className="prose prose-sm max-w-none text-gray-600 leading-relaxed">
           {children}
         </div>
         <div className="mt-12 pt-8 border-t border-gray-100 text-center">
           <p className="text-sm text-gray-400 mb-4">Last updated: May 12, 2026</p>
-          <Link to="/contact" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-white font-semibold text-sm transition hover:opacity-90" style={{ backgroundColor: "#7B1F2E" }}>
+          <Link to="/contact" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-white font-semibold text-sm transition hover:opacity-90" style={{ backgroundColor: "#500000" }}>
             Contact Support for Questions
           </Link>
         </div>

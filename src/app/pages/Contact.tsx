@@ -1,9 +1,12 @@
+import { useSiteSettings } from "../hooks/useSiteSettings";
+import { OfficeMap } from "../components/TeamSection";
 import { useState } from "react";
 import { Phone, Mail, MapPin, MessageCircle, Clock, Send, CheckCircle, ArrowLeft, MoreVertical } from "lucide-react";
 import { api } from "../services/api";
 import { SEO } from "../components/SEO";
 
 export default function Contact() {
+  const office = useSiteSettings();
   const [form, setForm] = useState({ name: "", phone: "", email: "", gpa: "", targetCountry: "", targetSubject: "", budget: "", ieltsStatus: "No IELTS", message: "" });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -23,7 +26,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#FDF8F5" }}>
+    <div className="min-h-screen" style={{ backgroundColor: "#FDF5F7" }}>
       <SEO 
         title="Contact Us & Free Profile Check | RizQara Global Education"
         description="Get a free profile check for scholarships. Contact RizQara Global Education for study abroad guidance, university admission, and visa support."
@@ -31,7 +34,7 @@ export default function Contact() {
         canonical="/contact"
       />
       {/* Header */}
-      <div style={{ background: "linear-gradient(135deg, #7B1F2E, #3D0F17)" }} className="py-12">
+      <div style={{ background: "linear-gradient(135deg, #500000, #39000D)" }} className="py-12">
         <div className="max-w-6xl mx-auto px-4 text-center">
           <h1 className="text-3xl font-bold text-white mb-2">Get Free Profile Check</h1>
           <p className="text-red-200">Our experts will review your profile and suggest the best scholarships for you — 100% free.</p>
@@ -42,16 +45,16 @@ export default function Contact() {
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Contact Info */}
           <div className="space-y-5">
-            <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+            <div className="brand-card-surface rounded-2xl p-5 shadow-sm border border-brand-card-edge">
               <h3 className="font-bold text-gray-900 mb-4">Contact Us</h3>
               {[
-                { icon: <Phone size={18} style={{ color: "#7B1F2E" }} />, label: "Phone / WhatsApp", value: "+880 1915-342776" },
-                { icon: <Mail size={18} style={{ color: "#7B1F2E" }} />, label: "Email", value: "rizqaraglobaleducation@gmail.com" },
-                { icon: <MapPin size={18} style={{ color: "#7B1F2E" }} />, label: "Location", value: "Global Offices" },
-                { icon: <Clock size={18} style={{ color: "#7B1F2E" }} />, label: "Office Hours", value: "Sat–Thu, 9 AM – 9 PM" },
+                { icon: <Phone size={18} style={{ color: "#500000" }} />, label: "Phone / WhatsApp", value: "+880 1915-342776" },
+                { icon: <Mail size={18} style={{ color: "#500000" }} />, label: "Email", value: "rizqaraglobaleducation@gmail.com" },
+                { icon: <MapPin size={18} style={{ color: "#500000" }} />, label: "Location", value: office?.address ? [office.address, office.city].filter(Boolean).join(", ") : "Global Offices" },
+                { icon: <Clock size={18} style={{ color: "#500000" }} />, label: "Office Hours", value: office?.hours || "Sat–Thu, 9 AM – 9 PM" },
               ].map((item, i) => (
                 <div key={i} className="flex items-start gap-3 py-3 border-b border-gray-50 last:border-b-0">
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "#7B1F2E10" }}>
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "#50000010" }}>
                     {item.icon}
                   </div>
                   <div>
@@ -80,7 +83,7 @@ export default function Contact() {
               </div>
             </a>
 
-            <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+            <div className="brand-card-surface rounded-2xl p-5 shadow-sm border border-brand-card-edge">
               <h4 className="font-bold text-gray-900 mb-3 text-sm">Response Time</h4>
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
@@ -102,9 +105,9 @@ export default function Contact() {
           {/* Form */}
           <div className="lg:col-span-2">
             {submitted ? (
-              <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 text-center">
-                <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: "#7B1F2E15" }}>
-                  <CheckCircle size={32} style={{ color: "#7B1F2E" }} />
+              <div className="brand-card-surface rounded-2xl p-8 shadow-sm border border-brand-card-edge text-center">
+                <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: "#50000015" }}>
+                  <CheckCircle size={32} style={{ color: "#500000" }} />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-2">Request Submitted!</h3>
                 <p className="text-gray-500 mb-4">Thank you {form.name}! RizQara team will review your profile and get back to you within 48 hours.</p>
@@ -119,31 +122,31 @@ export default function Contact() {
                 </a>
               </div>
             ) : (
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+              <div className="brand-card-surface rounded-2xl p-6 shadow-sm border border-brand-card-edge">
                 <h3 className="font-bold text-gray-900 mb-5">Free Profile Check Form</h3>
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label className="text-xs text-gray-500 mb-1 block">Full Name *</label>
-                      <input required value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder="Your full name" className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]" />
+                      <input required value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder="Your full name" className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#50000012]" />
                     </div>
                     <div>
                       <label className="text-xs text-gray-500 mb-1 block">Phone / WhatsApp *</label>
-                      <input required value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} placeholder="+1 234 567 8900" className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]" />
+                      <input required value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} placeholder="+1 234 567 8900" className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#50000012]" />
                     </div>
                   </div>
                   <div>
                     <label className="text-xs text-gray-500 mb-1 block">Email</label>
-                    <input type="email" value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} placeholder="your@email.com" className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]" />
+                    <input type="email" value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} placeholder="your@email.com" className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#50000012]" />
                   </div>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label className="text-xs text-gray-500 mb-1 block">GPA / Result</label>
-                      <input value={form.gpa} onChange={e => setForm(p => ({ ...p, gpa: e.target.value }))} placeholder="e.g., 4.83 or 75%" className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]" />
+                      <input value={form.gpa} onChange={e => setForm(p => ({ ...p, gpa: e.target.value }))} placeholder="e.g., 4.83 or 75%" className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#50000012]" />
                     </div>
                     <div>
                       <label className="text-xs text-gray-500 mb-1 block">IELTS Status</label>
-                      <select value={form.ieltsStatus} onChange={e => setForm(p => ({ ...p, ieltsStatus: e.target.value }))} className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]">
+                      <select value={form.ieltsStatus} onChange={e => setForm(p => ({ ...p, ieltsStatus: e.target.value }))} className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#50000012]">
                         {["No IELTS", "Planning IELTS", "IELTS 5.0-5.5", "IELTS 6.0+"].map(v => <option key={v} value={v}>{v}</option>)}
                       </select>
                     </div>
@@ -151,25 +154,25 @@ export default function Contact() {
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label className="text-xs text-gray-500 mb-1 block">Target Country</label>
-                      <input value={form.targetCountry} onChange={e => setForm(p => ({ ...p, targetCountry: e.target.value }))} placeholder="e.g., Hungary, Japan, Russia" className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]" />
+                      <input value={form.targetCountry} onChange={e => setForm(p => ({ ...p, targetCountry: e.target.value }))} placeholder="e.g., Hungary, Japan, Russia" className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#50000012]" />
                     </div>
                     <div>
                       <label className="text-xs text-gray-500 mb-1 block">Target Subject</label>
-                      <input value={form.targetSubject} onChange={e => setForm(p => ({ ...p, targetSubject: e.target.value }))} placeholder="e.g., Engineering, MBBS" className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]" />
+                      <input value={form.targetSubject} onChange={e => setForm(p => ({ ...p, targetSubject: e.target.value }))} placeholder="e.g., Engineering, MBBS" className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#50000012]" />
                     </div>
                   </div>
                   <div>
                     <label className="text-xs text-gray-500 mb-1 block">Budget</label>
-                    <select value={form.budget} onChange={e => setForm(p => ({ ...p, budget: e.target.value }))} className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12]">
+                    <select value={form.budget} onChange={e => setForm(p => ({ ...p, budget: e.target.value }))} className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#50000012]">
                       <option value="">Select your budget</option>
                       {["Want fully funded", "Up to $2,000 USD", "Up to $5,000 USD", "Up to $10,000 USD", "Open to all options"].map(b => <option key={b} value={b}>{b}</option>)}
                     </select>
                   </div>
                   <div>
                     <label className="text-xs text-gray-500 mb-1 block">Message / Additional Info</label>
-                    <textarea value={form.message} onChange={e => setForm(p => ({ ...p, message: e.target.value }))} rows={3} placeholder="Any specific scholarship in mind? Any questions for our team?" className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7B1F2E12] resize-none" />
+                    <textarea value={form.message} onChange={e => setForm(p => ({ ...p, message: e.target.value }))} rows={3} placeholder="Any specific scholarship in mind? Any questions for our team?" className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#50000012] resize-none" />
                   </div>
-                  <button type="submit" disabled={loading} className="w-full py-3.5 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 transition-all duration-200 hover:opacity-90 active:scale-[0.98] focus:ring-2 focus:ring-[#7B1F2E30] disabled:opacity-60" style={{ backgroundColor: "#7B1F2E" }}>
+                  <button type="submit" disabled={loading} className="w-full py-3.5 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 transition-all duration-200 hover:opacity-90 active:scale-[0.98] focus:ring-2 focus:ring-[#50000030] disabled:opacity-60" style={{ backgroundColor: "#500000" }}>
                     {loading ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Send size={16} />}
                     Submit Profile Check Request
                   </button>
@@ -179,6 +182,7 @@ export default function Contact() {
             )}
           </div>
         </div>
+        <div className="mt-8"><OfficeMap /></div>
       </div>
     </div>
   );

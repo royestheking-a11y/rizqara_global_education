@@ -1,3 +1,6 @@
+import { DEFAULT_SCHOLARSHIP_IMAGE } from "../data/defaults";
+import { OptimizedImage } from "../components/OptimizedImage";
+import { CountryCover } from "../components/layout/CountryCover";
 import { useState, useRef, useEffect } from "react";
 import React from "react";
 import { Link, useNavigate } from "react-router";
@@ -11,8 +14,12 @@ import {
   AlertCircle, Sparkles, BarChart3, ShieldCheck, MapPin, Bot
 } from "lucide-react";
 import { api } from "../services/api";
+import { withDeadline, byDeadline } from "../services/deadline";
+import { withMatch, matchScholarship, canMatch } from "../services/matching";
 import { useSavedScholarships, useAuth } from "../hooks/useAuth";
 import { SEO } from "../components/SEO";
+import { HowItWorksVideo } from "../components/home/HowItWorksVideo";
+import { StoryCard } from "../components/home/StoryCard";
 import type { Scholarship } from "../data/demoData";
 import { 
   HeroSkeleton, 
@@ -95,7 +102,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <span
       className="inline-block text-xs font-semibold px-3 py-1 rounded-full mb-3 tracking-wide uppercase"
-      style={{ backgroundColor: "#7B1F2E12", color: "#7B1F2E" }}
+      style={{ backgroundColor: "#50000012", color: "#500000" }}
     >
       {children}
     </span>
@@ -130,7 +137,7 @@ const organizationSchema = {
   "@type": "Organization",
   "name": "RizQara Global Education",
   "url": "https://rizqaraglobaleducation.vercel.app",
-  "logo": "https://rizqaraglobaleducation.vercel.app/logo.png",
+  "logo": "https://rizqaraglobaleducation.vercel.app/mainlogo.png",
   "contactPoint": {
     "@type": "ContactPoint",
     "telephone": "+8801915342776",
@@ -140,27 +147,11 @@ const organizationSchema = {
   }
 };
 
-const faqSchema = {
+const websiteSchema = {
   "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "How to get a fully funded scholarship as an international student?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "To get a fully funded scholarship, you need to maintain a high GPA, participate in extracurricular activities, and have a strong SOP. RizQara Global Education provides a personalized roadmap for international students to achieve this."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I study abroad without IELTS?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes, many universities in countries like China, Turkey, and some European countries accept Medium of Instruction (MOI) certificates. RizQara can help you find these opportunities."
-      }
-    }
-  ]
+  "@type": "WebSite",
+  "name": "RizQara Global Education",
+  "url": "https://rizqaraglobaleducation.vercel.app/",
 };
 
 export default function Home() {
@@ -207,7 +198,7 @@ export default function Home() {
           api.get('/notices')
         ]);
         
-        setRunningScholarships(scholarshipData);
+        setRunningScholarships(scholarshipData.map(withDeadline).sort(byDeadline));
         if (categoryData && categoryData.length > 0) setCategories(categoryData);
         setTestimonialList(testimonialData);
         setBlogList(blogData);
@@ -308,29 +299,6 @@ export default function Home() {
     }, 1500);
   };
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Can I study abroad without IELTS as an international student?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes, some countries and universities may accept MOI or alternative English proof, but requirements vary by scholarship, university and program."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Does RizQara Global Education help with scholarship applications?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "RizQara Global Education helps students with profile evaluation, scholarship matching, document checklist, SOP/CV support, application guidance and visa file preparation."
-        }
-      }
-    ]
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen bg-white">
@@ -344,15 +312,16 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-white">
+      <h1 className="sr-only">RizQara Global Education — Study Abroad and Find Fully Funded International Scholarships</h1>
       <SEO 
         title="RizQara Global Education | Study Abroad & International Scholarship Guidance"
         description="Find scholarships, study abroad options, university admission guidance, SOP/CV support, and visa file guidance for international students with RizQara Global Education."
         keywords="study abroad scholarships, international scholarship guidance, foreign university admission, RizQara Global Education, study abroad without IELTS"
-        schema={[organizationSchema, faqSchema]}
+        schema={[organizationSchema, websiteSchema]}
       />
 
       {/* ══════════════════════════════ HERO CAROUSEL ══════════════════════════════ */}
-      <section className="w-full py-4 md:py-6" style={{ backgroundColor: "#FDF8F5" }}>
+      <section className="w-full py-4 md:py-6" style={{ backgroundColor: "#FDF5F7" }}>
         <div className="max-w-7xl mx-auto px-4">
           <div className="relative w-full aspect-[16/9] md:aspect-[21/9] rounded-2xl md:rounded-3xl overflow-hidden shadow-xl border border-gray-100/50 bg-gray-50">
             {/* Slides */}
@@ -363,8 +332,10 @@ export default function Home() {
                   className="absolute inset-0 transition-opacity duration-700"
                   style={{ opacity: i === currentSlide ? 1 : 0, pointerEvents: i === currentSlide ? "auto" : "none" }}
                 >
-                  <img
+                  <OptimizedImage
                     src={s.image}
+                    loading={i === 0 ? "eager" : "lazy"}
+                    fetchPriority={i === 0 ? "high" : undefined}
                     alt={s.title || `Slide ${i + 1}`}
                     className="w-full h-full object-cover"
                     draggable={false}
@@ -374,7 +345,7 @@ export default function Home() {
                 </div>
               ))
             ) : (
-              <div className="absolute inset-0 flex items-center justify-center" style={{ background: "linear-gradient(135deg, #7B1F2E, #3D0F17)" }}>
+              <div className="absolute inset-0 flex items-center justify-center" style={{ background: "linear-gradient(135deg, #500000, #39000D)" }}>
                 <div className="w-10 h-10 border-4 border-white/20 border-t-white rounded-full animate-spin" />
               </div>
             )}
@@ -403,7 +374,7 @@ export default function Home() {
 
 
       {/* ══════════════════════ SCHOLARSHIP CATEGORIES ════════════════════ */}
-      <section className="py-16" style={{ backgroundColor: "#FDF8F5" }}>
+      <section className="py-16" style={{ backgroundColor: "#FDF5F7" }}>
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-6">
             <SectionLabel>Opportunity Hub</SectionLabel>
@@ -417,15 +388,15 @@ export default function Home() {
                 <Link
                   key={catId}
                   to={`/scholarships?category=${catId}`}
-                  className="group bg-white rounded-2xl p-4 text-center shadow-sm hover:shadow-lg transition-all duration-200 hover:-translate-y-1 border border-gray-100 hover:border-[#7B1F2E20]"
+                  className="group brand-card-surface rounded-2xl p-4 text-center shadow-sm hover:shadow-lg transition-all duration-200 hover:-translate-y-1 border border-brand-card-edge hover:border-[#50000020]"
                 >
                   <div
                     className="w-11 h-11 rounded-xl flex items-center justify-center text-white mx-auto mb-3 group-hover:scale-110 transition-transform duration-200"
-                    style={{ backgroundColor: "#7B1F2E" }}
+                    style={{ backgroundColor: "#500000" }}
                   >
                     <CategoryIcon name={cat.icon} />
                   </div>
-                  <h4 className="text-xs font-semibold text-gray-800 mb-1 group-hover:text-[#7B1F2E] transition-colors leading-tight">{cat.name}</h4>
+                  <h4 className="text-xs font-semibold text-gray-800 mb-1 group-hover:text-[#500000] transition-colors leading-tight">{cat.name}</h4>
                   <span className="text-[11px] text-gray-400">{count || 0} scholarships</span>
                 </Link>
               );
@@ -445,7 +416,7 @@ export default function Home() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {runningScholarships.slice(0, 8).map(s => (
+            {withMatch(runningScholarships, user as any).slice(0, 8).map(s => (
               <ScholarshipCard key={s._id || s.id} scholarship={s} />
             ))}
           </div>
@@ -454,7 +425,7 @@ export default function Home() {
 
 
       {/* ════════════════════════════ COUNTRIES ═══════════════════════════ */}
-      <section className="py-16" style={{ backgroundColor: "#FDF8F5" }}>
+      <section className="py-16" style={{ backgroundColor: "#FDF5F7" }}>
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
             <div>
@@ -462,7 +433,7 @@ export default function Home() {
               <h2 className="text-3xl font-bold text-gray-900 mb-2">Study Abroad Countries for International Students</h2>
               <p className="text-gray-500">Explore educational opportunities in your dream destination.</p>
             </div>
-            <Link to="/countries" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white transition hover:opacity-90 flex-shrink-0" style={{ backgroundColor: "#7B1F2E" }}>
+            <Link to="/countries" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white transition hover:opacity-90 flex-shrink-0" style={{ backgroundColor: "#500000" }}>
               All Countries <ArrowRight size={14} />
             </Link>
           </div>
@@ -472,10 +443,10 @@ export default function Home() {
               <Link
                 key={c._id || c.id}
                 to={`/countries/${c.slug || c.id || c._id}`}
-                className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 border border-gray-100"
+                className="group brand-card-surface rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 border border-brand-card-edge"
               >
-                <div className="relative h-36 overflow-hidden">
-                  <img src={c.image} alt={c.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                <div className="relative h-36 overflow-hidden bg-[#39000D]">
+                  <CountryCover country={c} sizes="(min-width: 1024px) 245px, (min-width: 640px) 33vw, 50vw" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
                   <div className="absolute bottom-3 left-3 right-3">
                     <div className="backdrop-blur-md bg-white/10 border border-white/20 rounded-xl px-3 py-2 flex items-center gap-2 transform group-hover:translate-y-[-2px] transition-all duration-300">
@@ -490,7 +461,7 @@ export default function Home() {
                       <span className="text-[10px] font-bold text-gray-400 uppercase tracking-tight">{c.scholarshipCount}+ Scholarships</span>
                     </div>
                     {!c.ieltsRequired && (
-                      <span className="text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider" style={{ backgroundColor: "#7B1F2E12", color: "#7B1F2E" }}>No IELTS</span>
+                      <span className="text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider" style={{ backgroundColor: "#50000012", color: "#500000" }}>IELTS alternatives</span>
                     )}
                   </div>
                 </div>
@@ -510,29 +481,13 @@ export default function Home() {
             <p className="text-gray-500 max-w-2xl mx-auto">Get profile evaluation, scholarship matching, university shortlisting, SOP, CV, recommendation letter, application and visa guidance support.</p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {howItWorks.map((step, i) => (
-              <div key={i} className="relative p-6 rounded-2xl border-2 border-gray-100 hover:border-[#7B1F2E18] hover:shadow-md transition-all group">
-                <div className="absolute -top-3 left-6 text-5xl font-black opacity-[0.04] leading-none select-none" style={{ color: "#7B1F2E" }}>{step.step}</div>
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm mb-4 group-hover:scale-110 transition-transform" style={{ backgroundColor: "#7B1F2E" }}>
-                  {step.step}
-                </div>
-                <h4 className="font-bold text-gray-900 mb-2 text-sm">{step.title}</h4>
-                <p className="text-gray-500 text-sm leading-relaxed">{step.desc}</p>
-                {i < howItWorks.length - 1 && (
-                  <div className="hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 z-10">
-                    <ArrowRight size={16} style={{ color: "#7B1F2E25" }} />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          <HowItWorksVideo />
         </div>
       </section>
 
 
       {/* ════════════════════════ FREE PROFILE CHECK CTA ══════════════════ */}
-      <section className="py-14" style={{ background: "linear-gradient(135deg, #7B1F2E 0%, #3D0F17 100%)" }}>
+      <section className="py-14" style={{ background: "linear-gradient(135deg, #500000 0%, #39000D 100%)" }}>
         <div className="max-w-4xl mx-auto px-4 text-center">
           <div
             className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5"
@@ -548,7 +503,7 @@ export default function Home() {
             <button
               onClick={handleProfileCheck}
               className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-bold text-sm hover:opacity-90 transition hover:shadow-xl"
-              style={{ backgroundColor: "white", color: "#7B1F2E" }}
+              style={{ backgroundColor: "white", color: "#500000" }}
             >
               Request Free Profile Check <ArrowRight size={14} />
             </button>
@@ -565,12 +520,12 @@ export default function Home() {
 
 
       {/* ═══════════════════════════ AI GUIDE ════════════════════════════ */}
-      <section className="py-16" style={{ backgroundColor: "#FDF8F5" }}>
+      <section className="py-16" style={{ backgroundColor: "#FDF5F7" }}>
         <div className="max-w-5xl mx-auto px-4">
           <div className="text-center mb-10">
             <span
               className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wide"
-              style={{ backgroundColor: "#7B1F2E12", color: "#7B1F2E" }}
+              style={{ backgroundColor: "#50000012", color: "#500000" }}
             >
               <Sparkles size={11} /> AI Powered
             </span>
@@ -578,9 +533,9 @@ export default function Home() {
             <p className="text-gray-500 text-sm">Ask anything about scholarships, countries, documents, or visa. Get instant AI-powered guidance.</p>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-md overflow-hidden border border-gray-100">
+          <div className="brand-card-surface rounded-2xl shadow-md overflow-hidden border border-brand-card-edge">
             {/* Suggested questions */}
-            <div className="p-5 border-b border-gray-100" style={{ backgroundColor: "#7B1F2E04" }}>
+            <div className="p-5 border-b border-gray-100" style={{ backgroundColor: "#50000004" }}>
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">Suggested Questions</p>
               <div className="flex flex-wrap gap-2">
                 {[
@@ -593,7 +548,7 @@ export default function Home() {
                   <button
                     key={q}
                     onClick={() => setAiQuery(q)}
-                    className="px-3 py-1.5 text-xs rounded-lg border font-medium transition-all duration-200 border-[#7B1F2E20] text-[#7B1F2E] bg-[#7B1F2E06] hover:bg-[#7B1F2E] hover:text-white hover:border-[#7B1F2E] active:scale-95"
+                    className="px-3 py-1.5 text-xs rounded-lg border font-medium transition-all duration-200 border-[#50000020] text-[#500000] bg-[#50000006] hover:bg-[#500000] hover:text-white hover:border-[#500000] active:scale-95"
                   >
                     {q}
                   </button>
@@ -608,13 +563,13 @@ export default function Home() {
                   value={aiQuery}
                   onChange={e => setAiQuery(e.target.value)}
                   placeholder='e.g., "My GPA is 3.8, no IELTS, budget $5,000. Which countries can I apply?"'
-                  className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#7B1F2E] focus:ring-2 focus:ring-[#7B1F2E10] transition-all bg-gray-50 focus:bg-white"
+                  className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#500000] focus:ring-2 focus:ring-[#50000010] transition-all bg-gray-50 focus:bg-white"
                 />
                 <button
                   type="submit"
                   disabled={aiLoading}
                   className="px-5 py-3 text-white rounded-xl text-sm font-bold transition hover:opacity-90 flex items-center justify-center gap-2 flex-shrink-0"
-                  style={{ backgroundColor: "#7B1F2E" }}
+                  style={{ backgroundColor: "#500000" }}
                 >
                   {aiLoading
                     ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -624,19 +579,19 @@ export default function Home() {
               </form>
 
               {aiLoading && (
-                <div className="flex items-center gap-3 p-4 rounded-xl" style={{ backgroundColor: "#7B1F2E06" }}>
-                  <div className="w-5 h-5 border-2 border-[#7B1F2E25] border-t-[#7B1F2E] rounded-full animate-spin" />
+                <div className="flex items-center gap-3 p-4 rounded-xl" style={{ backgroundColor: "#50000006" }}>
+                  <div className="w-5 h-5 border-2 border-[#50000025] border-t-[#500000] rounded-full animate-spin" />
                   <span className="text-sm text-gray-500">RizQara AI is thinking...</span>
                 </div>
               )}
 
               {aiResponse && !aiLoading && (
-                <div className="rounded-2xl p-5" style={{ backgroundColor: "#7B1F2E05", border: "1px solid #7B1F2E12" }}>
+                <div className="rounded-2xl p-5" style={{ backgroundColor: "#50000005", border: "1px solid #50000012" }}>
                   <div className="flex items-center gap-2 mb-3">
-                    <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "#7B1F2E" }}>
+                    <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "#500000" }}>
                       <Sparkles size={13} color="white" />
                     </div>
-                    <span className="text-sm font-bold" style={{ color: "#7B1F2E" }}>RizQara AI Response</span>
+                    <span className="text-sm font-bold" style={{ color: "#500000" }}>RizQara AI Response</span>
                   </div>
                   <pre className="text-sm text-gray-700 whitespace-pre-wrap font-sans leading-relaxed">{aiResponse}</pre>
                   <div className="mt-4 p-3 bg-amber-50 rounded-xl border border-amber-100 flex items-start gap-2 text-xs text-amber-700">
@@ -649,7 +604,7 @@ export default function Home() {
           </div>
 
           <div className="text-center mt-5">
-            <Link to="/ai-guide" className="inline-flex items-center gap-1.5 text-sm font-semibold transition hover:underline" style={{ color: "#7B1F2E" }}>
+            <Link to="/ai-guide" className="inline-flex items-center gap-1.5 text-sm font-semibold transition hover:underline" style={{ color: "#500000" }}>
               Open Full AI Guide <ArrowRight size={13} />
             </Link>
           </div>
@@ -674,10 +629,10 @@ export default function Home() {
                 {whyChoosePoints.map((p, i) => (
                   <div
                     key={i}
-                    className="flex gap-3 p-4 rounded-xl border border-gray-100 hover:border-[#7B1F2E18] hover:shadow-sm transition-all"
-                    style={{ backgroundColor: "#FDFAF7" }}
+                    className="flex gap-3 p-4 rounded-xl border border-gray-100 hover:border-[#50000018] hover:shadow-sm transition-all"
+                    style={{ backgroundColor: "#FCF9FA" }}
                   >
-                    <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-white" style={{ backgroundColor: "#7B1F2E" }}>
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-white" style={{ backgroundColor: "#500000" }}>
                       {p.icon}
                     </div>
                     <div>
@@ -691,11 +646,11 @@ export default function Home() {
 
             <div className="grid grid-cols-2 gap-4">
               {stats.map(s => (
-                <div key={s.label} className="rounded-2xl p-7 text-center border border-gray-100 hover:shadow-md transition-all" style={{ backgroundColor: "#FDFAF7" }}>
-                  <div className="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: "#7B1F2E10" }}>
-                    <span style={{ color: "#7B1F2E" }}>{s.iconLg}</span>
+                <div key={s.label} className="rounded-2xl p-7 text-center border border-gray-100 hover:shadow-md transition-all" style={{ backgroundColor: "#FCF9FA" }}>
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: "#50000010" }}>
+                    <span style={{ color: "#500000" }}>{s.iconLg}</span>
                   </div>
-                  <div className="text-3xl font-black mb-1" style={{ color: "#7B1F2E" }}>{s.value}</div>
+                  <div className="text-3xl font-black mb-1" style={{ color: "#500000" }}>{s.value}</div>
                   <div className="text-xs text-gray-500">{s.label}</div>
                 </div>
               ))}
@@ -706,7 +661,7 @@ export default function Home() {
 
 
       {/* ═══════════════════════════ SERVICES ════════════════════════════ */}
-      <section className="py-16" style={{ backgroundColor: "#FDF8F5" }}>
+      <section className="py-16" style={{ backgroundColor: "#FDF5F7" }}>
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-10">
             <SectionLabel>What We Offer</SectionLabel>
@@ -716,11 +671,11 @@ export default function Home() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {serviceList.map(s => (
-              <div key={s.id} className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 group flex flex-col">
+              <div key={s.id} className="brand-card-surface rounded-2xl p-6 shadow-sm hover:shadow-lg transition-all duration-300 border border-brand-card-edge group flex flex-col">
                 <div className="flex justify-between items-start mb-5">
                   <div
                     className="w-12 h-12 rounded-xl flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-200"
-                    style={{ backgroundColor: "#7B1F2E" }}
+                    style={{ backgroundColor: "#500000" }}
                   >
                     {serviceIconMap[s.id] || <GraduationCap size={22} />}
                   </div>
@@ -733,7 +688,7 @@ export default function Home() {
                 <ul className="space-y-2 mb-5">
                   {s.features.slice(0, 3).map((f: string, i: number) => (
                     <li key={i} className="flex items-start gap-2 text-xs text-gray-600">
-                      <CheckCircle size={12} className="flex-shrink-0 mt-0.5" style={{ color: "#7B1F2E" }} />
+                      <CheckCircle size={12} className="flex-shrink-0 mt-0.5" style={{ color: "#500000" }} />
                       {f}
                     </li>
                   ))}
@@ -741,7 +696,7 @@ export default function Home() {
                 <Link
                   to="/services"
                   className="inline-flex items-center gap-1.5 text-xs font-bold transition-all group-hover:gap-2.5 mt-auto"
-                  style={{ color: "#7B1F2E" }}
+                  style={{ color: "#500000" }}
                 >
                   Learn More <ArrowRight size={12} />
                 </Link>
@@ -753,7 +708,7 @@ export default function Home() {
             <button
               onClick={handleProfileCheck}
               className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl text-white font-bold text-sm hover:opacity-90 transition hover:shadow-lg"
-              style={{ backgroundColor: "#7B1F2E" }}
+              style={{ backgroundColor: "#500000" }}
             >
               Get Free Profile Check <ArrowRight size={15} />
             </button>
@@ -771,51 +726,15 @@ export default function Home() {
             <p className="text-gray-500 text-sm">Real students, real scholarships, real success</p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {testimonialList.map(t => (
-              <div key={t._id || t.id} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all">
-                <div className="flex items-start gap-4 mb-4">
-                  <div
-                    className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg flex-shrink-0"
-                    style={{ background: "linear-gradient(135deg, #7B1F2E, #3D0F17)" }}
-                  >
-                    {t.name.charAt(0)}
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-900 text-sm">{t.name}</h4>
-                    <p className="text-xs text-gray-500">{t.program}</p>
-                    <p className="text-xs font-semibold mt-0.5" style={{ color: "#7B1F2E" }}>{t.university}</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-0.5 mb-3">
-                  {[...Array(5)].map((_, i) => <Star key={i} size={11} fill="#7B1F2E" color="#7B1F2E" />)}
-                </div>
-
-                <p className="text-sm text-gray-600 leading-relaxed mb-4 italic">"{t.feedback}"</p>
-
-                <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                  <span className="text-xs text-gray-400 flex items-center gap-1.5">
-                    <MapPin size={11} />
-                    {t.country} · {t.year}
-                  </span>
-                  <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${
-                    t.status === "Enrolled"     ? "bg-emerald-100 text-emerald-700" :
-                    t.status === "Visa Approved"? "bg-blue-100 text-blue-700" :
-                                                  "bg-amber-100 text-amber-700"
-                  }`}>
-                    {t.status}
-                  </span>
-                </div>
-              </div>
-            ))}
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {testimonialList.slice(0, 6).map(t => <StoryCard key={t._id || t.id} story={t} />)}
           </div>
 
           <div className="text-center mt-8">
             <Link
               to="/success-gallery"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold border-2 transition hover:bg-[#7B1F2E] hover:text-white"
-              style={{ borderColor: "#7B1F2E", color: "#7B1F2E" }}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold border-2 transition hover:bg-[#500000] hover:text-white"
+              style={{ borderColor: "#500000", color: "#500000" }}
             >
               View All Success Stories <ArrowRight size={14} />
             </Link>
@@ -825,21 +744,21 @@ export default function Home() {
 
 
       {/* ═════════════════════════ LATEST NOTICES ════════════════════════ */}
-      <section className="py-14" style={{ backgroundColor: "#FDF8F5" }}>
+      <section className="py-14" style={{ backgroundColor: "#FDF5F7" }}>
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 gap-3">
             <div>
               <SectionLabel>Updates</SectionLabel>
               <h2 className="text-3xl font-bold text-gray-900">Latest Notices</h2>
             </div>
-            <Link to="/notice" className="inline-flex items-center gap-1.5 text-sm font-semibold transition hover:underline" style={{ color: "#7B1F2E" }}>
+            <Link to="/notice" className="inline-flex items-center gap-1.5 text-sm font-semibold transition hover:underline" style={{ color: "#500000" }}>
               All Notices <ArrowRight size={14} />
             </Link>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {noticeList.slice(0, 3).map(n => (
-              <div key={n._id || n.id} className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-all">
+              <div key={n._id || n.id} className="brand-card-surface rounded-2xl p-5 shadow-sm border border-brand-card-edge hover:shadow-md transition-all">
                 <div className="flex items-center gap-2 mb-3">
                   {n.isUrgent && (
                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs font-bold bg-red-50 text-red-600 border border-red-100">
@@ -854,7 +773,7 @@ export default function Home() {
                   <span className="text-xs text-gray-400 flex items-center gap-1.5">
                     <Calendar size={11} /> {n.date}
                   </span>
-                  <Link to="/notice" className="text-xs font-bold flex items-center gap-1 transition hover:underline" style={{ color: "#7B1F2E" }}>
+                  <Link to="/notice" className="text-xs font-bold flex items-center gap-1 transition hover:underline" style={{ color: "#500000" }}>
                     Read More <ArrowRight size={11} />
                   </Link>
                 </div>
@@ -873,7 +792,7 @@ export default function Home() {
               <SectionLabel>Knowledge Hub</SectionLabel>
               <h2 className="text-3xl font-bold text-gray-900">Latest from the Blog</h2>
             </div>
-            <Link to="/blog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white hover:opacity-90 transition flex-shrink-0" style={{ backgroundColor: "#7B1F2E" }}>
+            <Link to="/blog" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white hover:opacity-90 transition flex-shrink-0" style={{ backgroundColor: "#500000" }}>
               All Articles <ArrowRight size={14} />
             </Link>
           </div>
@@ -887,7 +806,7 @@ export default function Home() {
               const hasMultiple = allImages.length >= 2;
 
               return (
-                <Link key={b._id || b.id} to={`/blog/${b.slug || b._id || b.id}`} className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all border border-gray-100">
+                <Link key={b._id || b.id} to={`/blog/${b.slug || b._id || b.id}`} className="group brand-card-surface rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all border border-brand-card-edge">
 
                   {/* ── Image area ── */}
                   {hasMultiple ? (
@@ -895,7 +814,7 @@ export default function Home() {
                     <div className="relative h-44 overflow-hidden grid gap-0.5" style={{ gridTemplateColumns: "1fr 1fr" }}>
                       {/* Main / first image */}
                       <div className="relative overflow-hidden" style={{ gridRow: "span 2" }}>
-                        <img
+                        <OptimizedImage
                           src={allImages[0]}
                           alt={b.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -903,7 +822,7 @@ export default function Home() {
                       </div>
                       {/* Second image */}
                       <div className="relative overflow-hidden">
-                        <img
+                        <OptimizedImage
                           src={allImages[1]}
                           alt={`${b.title} 2`}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -912,7 +831,7 @@ export default function Home() {
                       {/* Third image (if exists) */}
                       {allImages[2] && (
                         <div className="relative overflow-hidden">
-                          <img
+                          <OptimizedImage
                             src={allImages[2]}
                             alt={`${b.title} 3`}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -927,24 +846,24 @@ export default function Home() {
                       )}
                       {/* Category badge */}
                       <div className="absolute top-3 left-3 z-10">
-                        <span className="px-2.5 py-1 rounded-lg text-xs font-bold text-white" style={{ backgroundColor: "#7B1F2E" }}>{b.category}</span>
+                        <span className="px-2.5 py-1 rounded-lg text-xs font-bold text-white" style={{ backgroundColor: "#500000" }}>{b.category}</span>
                       </div>
                       <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
                     </div>
                   ) : (
                     /* Single image — original layout */
                     <div className="relative h-44 overflow-hidden">
-                      <img src={allImages[0] || ""} alt={b.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                      <OptimizedImage src={allImages[0] || ""} alt={b.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
                       <div className="absolute top-3 left-3">
-                        <span className="px-2.5 py-1 rounded-lg text-xs font-bold text-white" style={{ backgroundColor: "#7B1F2E" }}>{b.category}</span>
+                        <span className="px-2.5 py-1 rounded-lg text-xs font-bold text-white" style={{ backgroundColor: "#500000" }}>{b.category}</span>
                       </div>
                     </div>
                   )}
 
                   {/* ── Text content ── */}
                   <div className="p-5">
-                    <h4 className="font-bold text-gray-900 text-sm mb-2 group-hover:text-[#7B1F2E] transition-colors line-clamp-2 leading-snug">{b.title}</h4>
+                    <h4 className="font-bold text-gray-900 text-sm mb-2 group-hover:text-[#500000] transition-colors line-clamp-2 leading-snug">{b.title}</h4>
                     <p className="text-xs text-gray-500 mb-3 line-clamp-2 leading-relaxed">{b.excerpt}</p>
                     <div className="flex items-center justify-between text-xs text-gray-400">
                       <span className="flex items-center gap-1.5"><Calendar size={11} />{b.date}</span>
@@ -960,7 +879,7 @@ export default function Home() {
 
 
       {/* ══════════════════════════ FAQ ══════════════════════════════════ */}
-      <section className="py-16" style={{ backgroundColor: "#FDF8F5" }}>
+      <section className="py-16" style={{ backgroundColor: "#FDF5F7" }}>
         <div className="max-w-3xl mx-auto px-4">
           <div className="text-center mb-10">
             <SectionLabel>Common Questions</SectionLabel>
@@ -970,7 +889,7 @@ export default function Home() {
           <HomeFAQ items={faqList.length > 0 ? faqList : undefined} />
 
           <div className="text-center mt-8">
-            <Link to="/faq" className="inline-flex items-center gap-1.5 text-sm font-semibold transition hover:underline" style={{ color: "#7B1F2E" }}>
+            <Link to="/faq" className="inline-flex items-center gap-1.5 text-sm font-semibold transition hover:underline" style={{ color: "#500000" }}>
               View All FAQs <ArrowRight size={14} />
             </Link>
           </div>
@@ -983,7 +902,7 @@ export default function Home() {
         <div className="max-w-5xl mx-auto px-4">
           <div
             className="rounded-3xl p-10 sm:p-14 text-center relative overflow-hidden"
-            style={{ background: "linear-gradient(135deg, #7B1F2E 0%, #3D0F17 50%, #1A0A0E 100%)" }}
+            style={{ background: "linear-gradient(135deg, #500000 0%, #39000D 50%, #2D1A23 100%)" }}
           >
             <div className="absolute top-0 right-0 w-64 h-64 rounded-full opacity-[0.04] border border-white -translate-y-1/2 translate-x-1/2" />
             <div className="absolute bottom-0 left-0 w-48 h-48 rounded-full opacity-[0.04] border border-white translate-y-1/2 -translate-x-1/2" />
@@ -998,7 +917,7 @@ export default function Home() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm hover:opacity-90 transition hover:shadow-xl"
-                  style={{ backgroundColor: "white", color: "#7B1F2E" }}
+                  style={{ backgroundColor: "white", color: "#500000" }}
                 >
                   <Phone size={14} /> Talk to Advisor
                 </a>
@@ -1051,10 +970,10 @@ function ScholarshipCard({ scholarship: s }: { scholarship: any }) {
   const sc = statusMap[s.status] || statusMap["Closed"];
 
   return (
-    <div className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col">
+    <div className="group brand-card-surface rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-brand-card-edge flex flex-col">
       {/* Image */}
       <div className="relative h-40 overflow-hidden flex-shrink-0">
-        <img src={s.image || "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2070&auto=format&fit=crop"} alt={s.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        <OptimizedImage src={s.image || DEFAULT_SCHOLARSHIP_IMAGE} alt={s.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
 
         {/* Status */}
@@ -1070,7 +989,7 @@ function ScholarshipCard({ scholarship: s }: { scholarship: any }) {
           onClick={toggleSave}
           className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 flex items-center justify-center hover:bg-white transition shadow-sm"
         >
-          <Bookmark size={12} fill={saved ? "#7B1F2E" : "none"} color={saved ? "#7B1F2E" : "#9ca3af"} />
+          <Bookmark size={12} fill={saved ? "#500000" : "none"} color={saved ? "#500000" : "#9ca3af"} />
         </button>
 
         {/* Country + Verified */}
@@ -1080,7 +999,7 @@ function ScholarshipCard({ scholarship: s }: { scholarship: any }) {
             {s.country}
           </span>
           {s.isVerified && (
-            <span className="inline-flex items-center gap-1 bg-white/95 text-[10px] px-2 py-0.5 rounded-full font-bold" style={{ color: "#7B1F2E" }}>
+            <span className="inline-flex items-center gap-1 bg-white/95 text-[10px] px-2 py-0.5 rounded-full font-bold" style={{ color: "#500000" }}>
               <ShieldCheck size={9} /> Verified
             </span>
           )}
@@ -1099,7 +1018,7 @@ function ScholarshipCard({ scholarship: s }: { scholarship: any }) {
             {s.fundingType}
           </span>
           {!s.ieltsRequired && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border" style={{ backgroundColor: "#7B1F2E08", color: "#7B1F2E", borderColor: "#7B1F2E18" }}>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border" style={{ backgroundColor: "#50000008", color: "#500000", borderColor: "#50000018" }}>
               No IELTS
             </span>
           )}
@@ -1119,12 +1038,12 @@ function ScholarshipCard({ scholarship: s }: { scholarship: any }) {
         <div className="flex items-center justify-between text-xs text-gray-400 mt-auto pt-2 border-t border-gray-50">
           <span className="flex items-center gap-1.5">
             <Calendar size={11} />
-            {s.daysLeft
-              ? <span className={s.daysLeft <= 14 ? "text-red-600 font-bold" : "text-gray-500"}>{s.daysLeft}d left</span>
-              : <span>Upcoming</span>}
+            {s.daysLeft !== undefined
+              ? <span className={s.daysLeft <= 14 ? "text-red-600 font-bold" : "text-gray-500"}>{s.deadlineLabel} · {s.daysLeft}d left</span>
+              : <span>{s.deadlineLabel}</span>}
           </span>
           {s.matchScore && (
-            <span className="flex items-center gap-1 font-bold" style={{ color: "#7B1F2E" }}>
+            <span className="flex items-center gap-1 font-bold" style={{ color: "#500000" }}>
               <TrendingUp size={10} />{s.matchScore}%
             </span>
           )}
@@ -1135,13 +1054,13 @@ function ScholarshipCard({ scholarship: s }: { scholarship: any }) {
           <Link
             to={`/scholarships/${s.slug || s._id || s.id}`}
             className="flex-1 py-2.5 text-xs font-bold text-white text-center rounded-xl transition hover:opacity-90"
-            style={{ backgroundColor: "#7B1F2E" }}
+            style={{ backgroundColor: "#500000" }}
           >
             View Details
           </Link>
           <Link
             to="/contact"
-            className="flex-1 py-2.5 text-xs font-bold text-center rounded-xl border-2 transition-all duration-200 border-[#7B1F2E] text-[#7B1F2E] hover:bg-[#7B1F2E] hover:text-white active:bg-[#7B1F2E] active:text-white active:scale-95"
+            className="flex-1 py-2.5 text-xs font-bold text-center rounded-xl border-2 transition-all duration-200 border-[#500000] text-[#500000] hover:bg-[#500000] hover:text-white active:bg-[#500000] active:text-white active:scale-95"
           >
             Apply Now
           </Link>
@@ -1170,7 +1089,7 @@ function HomeFAQ({ items }: { items?: any[] }) {
   return (
     <div className="space-y-3">
       {displayItems.map((item, i) => (
-        <div key={i} className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:border-[#7B1F2E15] transition-all">
+        <div key={i} className="brand-card-surface rounded-2xl overflow-hidden shadow-sm border border-brand-card-edge hover:border-[#50000015] transition-all">
           <button
             onClick={() => setOpen(open === `${i}` ? null : `${i}`)}
             className="w-full flex items-center justify-between px-5 py-4 text-left"
@@ -1179,7 +1098,7 @@ function HomeFAQ({ items }: { items?: any[] }) {
             <ChevronDown
               size={16}
               className={`text-gray-400 transition-transform flex-shrink-0 ${open === `${i}` ? "rotate-180" : ""}`}
-              style={{ color: open === `${i}` ? "#7B1F2E" : undefined }}
+              style={{ color: open === `${i}` ? "#500000" : undefined }}
             />
           </button>
           {open === `${i}` && (

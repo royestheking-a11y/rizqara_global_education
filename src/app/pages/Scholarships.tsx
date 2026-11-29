@@ -1,3 +1,5 @@
+import { DEFAULT_SCHOLARSHIP_IMAGE } from "../data/defaults";
+import { OptimizedImage } from "../components/OptimizedImage";
 import { useState, useEffect } from "react";
 import { useSearchParams, Link, useNavigate } from "react-router";
 import {
@@ -6,6 +8,8 @@ import {
   Landmark, Clock, CheckCircle
 } from "lucide-react";
 import { api } from "../services/api";
+import { withDeadline, byDeadline } from "../services/deadline";
+import { withMatch, matchScholarship, canMatch } from "../services/matching";
 import { useSavedScholarships, useAuth } from "../hooks/useAuth";
 import { SEO } from "../components/SEO";
 import { ScholarshipsSkeleton } from "../components/ui/PremiumSkeletons";
@@ -29,9 +33,9 @@ function FilterChip({ label, active, onClick }: { label: string; active: boolean
     <button
       onClick={onClick}
       className={`px-3 py-1 rounded-full text-xs font-medium transition-all border ${
-        active ? "text-white border-transparent" : "bg-gray-50 text-gray-600 border-gray-200 hover:border-[#7B1F2E40]"
+        active ? "text-white border-transparent" : "bg-gray-50 text-gray-600 border-gray-200 hover:border-[#50000040]"
       }`}
-      style={active ? { backgroundColor: "#7B1F2E", borderColor: "#7B1F2E" } : {}}
+      style={active ? { backgroundColor: "#500000", borderColor: "#500000" } : {}}
     >
       {label}
     </button>
@@ -61,9 +65,9 @@ function ScholarshipGridCard({ s, onCompare, inCompare, onApply }: { s: any; onC
   };
 
   return (
-    <div className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all border border-gray-100 flex flex-col group h-full">
+    <div className="brand-card-surface rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all border border-brand-card-edge flex flex-col group h-full">
       <div className="relative h-44 overflow-hidden">
-        <img src={s.image || "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2070&auto=format&fit=crop"} alt={s.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+        <OptimizedImage src={s.image || DEFAULT_SCHOLARSHIP_IMAGE} alt={s.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
         
         {/* Top Badges */}
@@ -76,7 +80,7 @@ function ScholarshipGridCard({ s, onCompare, inCompare, onApply }: { s: any; onC
               </span>
             )}
             {!s.ieltsRequired && (
-              <span className="text-[8px] sm:text-[10px] uppercase tracking-wider font-black px-2 py-0.5 rounded-full bg-[#7B1F2E] text-white shadow-md border border-white/20 whitespace-nowrap">
+              <span className="text-[8px] sm:text-[10px] uppercase tracking-wider font-black px-2 py-0.5 rounded-full bg-[#500000] text-white shadow-md border border-white/20 whitespace-nowrap">
                 No IELTS
               </span>
             )}
@@ -85,7 +89,7 @@ function ScholarshipGridCard({ s, onCompare, inCompare, onApply }: { s: any; onC
           <div className="flex flex-col gap-2 pointer-events-auto">
             <button
               onClick={(e) => { e.preventDefault(); onCompare(s.slug || s._id || s.id); }}
-              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all shadow-lg border border-white/20 ${inCompare ? "bg-[#7B1F2E] text-white" : "bg-white/90 text-gray-600 hover:bg-white"}`}
+              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all shadow-lg border border-white/20 ${inCompare ? "bg-[#500000] text-white" : "bg-white/90 text-gray-600 hover:bg-white"}`}
               title="Compare"
             >
               <Scale size={12} className="sm:w-3.5 sm:h-3.5" />
@@ -95,13 +99,13 @@ function ScholarshipGridCard({ s, onCompare, inCompare, onApply }: { s: any; onC
               className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 flex items-center justify-center hover:bg-white transition-all shadow-lg border border-white/20"
               title="Save"
             >
-              <Bookmark size={12} className="sm:w-3.5 sm:h-3.5" fill={saved ? "#7B1F2E" : "none"} color={saved ? "#7B1F2E" : "#6b7280"} />
+              <Bookmark size={12} className="sm:w-3.5 sm:h-3.5" fill={saved ? "#500000" : "none"} color={saved ? "#500000" : "#6b7280"} />
             </button>
           </div>
         </div>
 
         {s.isVerified && (
-          <div className="absolute bottom-3 left-3 bg-white/95 text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 font-bold shadow-sm" style={{ color: "#7B1F2E" }}>
+          <div className="absolute bottom-3 left-3 bg-white/95 text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 font-bold shadow-sm" style={{ color: "#500000" }}>
             <Shield size={10} /> VERIFIED
           </div>
         )}
@@ -118,7 +122,7 @@ function ScholarshipGridCard({ s, onCompare, inCompare, onApply }: { s: any; onC
           </span>
         </div>
 
-        <h4 className="text-[15px] font-extrabold text-gray-900 mb-1 line-clamp-2 leading-snug group-hover:text-[#7B1F2E] transition-colors">{s.name}</h4>
+        <h4 className="text-[15px] font-extrabold text-gray-900 mb-1 line-clamp-2 leading-snug group-hover:text-[#500000] transition-colors">{s.name}</h4>
         <p className="text-xs text-gray-500 mb-4 line-clamp-1 italic">{s.university}</p>
 
         <div className="flex flex-wrap gap-1.5 mb-4">
@@ -131,8 +135,8 @@ function ScholarshipGridCard({ s, onCompare, inCompare, onApply }: { s: any; onC
           <div className="flex flex-col gap-0.5">
             <span className="text-gray-400 uppercase tracking-widest text-[9px]">Deadline</span>
             <div className="flex items-center gap-1 text-gray-700 font-bold">
-              <Calendar size={12} className="text-[#7B1F2E]" /> 
-              <span>{s.daysLeft ? `${s.daysLeft} Days` : "Upcoming"}</span>
+              <Calendar size={12} className="text-[#500000]" />
+              <span className={s.isClosed ? "text-gray-400" : ""}>{s.deadlineLabel}{s.daysLeft !== undefined && s.daysLeft <= 30 && <span className="ml-1 text-red-600">· {s.daysLeft}d left</span>}</span>
             </div>
           </div>
           <div className="flex flex-col gap-0.5">
@@ -145,21 +149,21 @@ function ScholarshipGridCard({ s, onCompare, inCompare, onApply }: { s: any; onC
           <div className="mb-5">
             <div className="flex justify-between text-[10px] mb-1.5">
               <span className="text-gray-500 font-bold uppercase tracking-widest">Profile Match</span>
-              <span className="font-black" style={{ color: "#7B1F2E" }}>{s.matchScore}%</span>
+              <span className="font-black" style={{ color: "#500000" }}>{s.matchScore}%</span>
             </div>
             <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden p-[1px]">
-              <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${s.matchScore}%`, backgroundColor: "#7B1F2E" }} />
+              <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${s.matchScore}%`, backgroundColor: "#500000" }} />
             </div>
           </div>
         )}
 
         <div className="flex gap-2.5 mt-auto pt-2">
-          <Link to={`/scholarships/${s.slug || s._id || s.id}`} className="flex-1 py-2.5 text-xs font-bold text-white text-center rounded-xl transition-all hover:shadow-lg active:scale-95" style={{ backgroundColor: "#7B1F2E" }}>
+          <Link to={`/scholarships/${s.slug || s._id || s.id}`} className="flex-1 py-2.5 text-xs font-bold text-white text-center rounded-xl transition-all hover:shadow-lg active:scale-95" style={{ backgroundColor: "#500000" }}>
             Details
           </Link>
           <button 
             onClick={() => onApply(s._id || s.id)}
-            className="flex-1 py-2.5 text-xs font-bold text-center rounded-xl border-2 transition-all duration-200 border-[#7B1F2E] text-[#7B1F2E] hover:bg-[#7B1F2E] hover:text-white active:scale-95"
+            className="flex-1 py-2.5 text-xs font-bold text-center rounded-xl border-2 transition-all duration-200 border-[#500000] text-[#500000] hover:bg-[#500000] hover:text-white active:scale-95"
           >
             Apply Now
           </button>
@@ -178,13 +182,13 @@ function ScholarshipListCard({ s, onCompare, inCompare, onApply }: { s: any; onC
   };
 
   return (
-    <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-4 hover:shadow-md transition-all group relative">
+    <div className="brand-card-surface rounded-2xl p-4 shadow-sm border border-brand-card-edge flex flex-col sm:flex-row gap-4 hover:shadow-md transition-all group relative">
       <div className="w-full sm:w-32 h-32 sm:h-auto rounded-xl overflow-hidden flex-shrink-0 relative">
-        <img src={s.image || "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2070&auto=format&fit=crop"} alt={s.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+        <OptimizedImage src={s.image || DEFAULT_SCHOLARSHIP_IMAGE} alt={s.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
         <div className="absolute inset-0 bg-black/10 sm:hidden" />
         <div className="absolute top-2 left-2 flex flex-wrap gap-1 sm:hidden">
           <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/95 ${statusColors[s.status]}`}>{s.status}</span>
-          {!s.ieltsRequired && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#7B1F2E] text-white">No IELTS</span>}
+          {!s.ieltsRequired && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#500000] text-white">No IELTS</span>}
         </div>
       </div>
       
@@ -194,15 +198,15 @@ function ScholarshipListCard({ s, onCompare, inCompare, onApply }: { s: any; onC
             <div className="hidden sm:flex items-center gap-2 mb-1.5">
               <span className="text-lg">{s.countryFlag}</span>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${statusColors[s.status]}`}>{s.status}</span>
-              {!s.ieltsRequired && <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider text-white" style={{ backgroundColor: "#7B1F2E" }}>No IELTS</span>}
+              {!s.ieltsRequired && <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider text-white" style={{ backgroundColor: "#500000" }}>No IELTS</span>}
             </div>
-            <h4 className="text-base font-extrabold text-gray-900 group-hover:text-[#7B1F2E] transition-colors truncate sm:whitespace-normal sm:line-clamp-2">{s.name}</h4>
+            <h4 className="text-base font-extrabold text-gray-900 group-hover:text-[#500000] transition-colors truncate sm:whitespace-normal sm:line-clamp-2">{s.name}</h4>
             <p className="text-xs text-gray-500 font-medium">{s.country} • {s.university}</p>
           </div>
           <div className="flex flex-col gap-2 flex-shrink-0 absolute top-3 right-3 sm:relative sm:top-0 sm:right-0">
             <button 
               onClick={() => onCompare(s.slug || s._id || s.id)} 
-              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border transition-all shadow-sm ${inCompare ? "bg-[#7B1F2E] text-white border-[#7B1F2E]" : "bg-white border-gray-200 text-gray-400 hover:text-[#7B1F2E] hover:border-[#7B1F2E40]"}`}
+              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border transition-all shadow-sm ${inCompare ? "bg-[#500000] text-white border-[#500000]" : "bg-white border-gray-200 text-gray-400 hover:text-[#500000] hover:border-[#50000040]"}`}
             >
               <Scale size={12} />
             </button>
@@ -210,9 +214,9 @@ function ScholarshipListCard({ s, onCompare, inCompare, onApply }: { s: any; onC
         </div>
         
         <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-[11px] text-gray-500 font-bold uppercase tracking-tight mt-3">
-          <span className="flex items-center gap-1 text-[#7B1F2E]"><Landmark size={12} /> {s.fundingType}</span>
+          <span className="flex items-center gap-1 text-[#500000]"><Landmark size={12} /> {s.fundingType}</span>
           <span className="flex items-center gap-1"><Grid3X3 size={12} /> {s.degree[0]}</span>
-          <span className="flex items-center gap-1"><Calendar size={12} /> {s.daysLeft ? `${s.daysLeft} days` : "Upcoming"}</span>
+          <span className="flex items-center gap-1"><Calendar size={12} /> {s.deadlineLabel}</span>
           {s.matchScore && <span className="text-green-600">★ {s.matchScore}% Match</span>}
         </div>
       </div>
@@ -221,13 +225,13 @@ function ScholarshipListCard({ s, onCompare, inCompare, onApply }: { s: any; onC
         <Link 
           to={`/scholarships/${s.slug || s._id || s.id}`} 
           className="flex-1 sm:flex-none px-4 py-2.5 text-xs font-bold text-white rounded-xl text-center transition-all hover:opacity-90 active:scale-95" 
-          style={{ backgroundColor: "#7B1F2E" }}
+          style={{ backgroundColor: "#500000" }}
         >
           Details
         </Link>
         <button 
           onClick={() => onApply(s._id || s.id)}
-          className="flex-1 sm:flex-none px-4 py-2.5 text-xs font-bold rounded-xl text-center border-2 transition-all duration-200 border-[#7B1F2E] text-[#7B1F2E] hover:bg-[#7B1F2E] hover:text-white active:scale-95"
+          className="flex-1 sm:flex-none px-4 py-2.5 text-xs font-bold rounded-xl text-center border-2 transition-all duration-200 border-[#500000] text-[#500000] hover:bg-[#500000] hover:text-white active:scale-95"
         >
           Apply
         </button>
@@ -244,7 +248,7 @@ function CompareModal({ ids, onClose, scholarshipList }: { ids: string[]; onClos
     { label: "Funding", key: "fundingType" },
     { label: "Degree", render: (s: any) => s.degree.join(", ") },
     { label: "IELTS Required", render: (s: any) => s.ieltsRequired ? "Yes" : "No" },
-    { label: "Deadline (Days)", render: (s: any) => s.daysLeft ? `${s.daysLeft} days` : "Upcoming" },
+    { label: "Deadline (Days)", render: (s: any) => s.daysLeft !== undefined ? `${s.deadlineLabel} (${s.daysLeft} days)` : s.deadlineLabel },
     { label: "Stipend", key: "stipend" },
     { label: "Difficulty", key: "difficulty" },
     { label: "Verified", render: (s: any) => s.isVerified ? <span className="flex items-center justify-center gap-1 text-green-600"><CheckCircle size={12} /> Yes</span> : "No" },
@@ -260,7 +264,7 @@ function CompareModal({ ids, onClose, scholarshipList }: { ids: string[]; onClos
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr style={{ backgroundColor: "#FDF8F5" }}>
+              <tr style={{ backgroundColor: "#FDF5F7" }}>
                 <th className="text-left p-4 text-gray-500 font-medium w-32">Feature</th>
                 {items.map(s => (
                   <th key={s.slug || s._id || s.id} className="p-4 text-center">
@@ -286,7 +290,7 @@ function CompareModal({ ids, onClose, scholarshipList }: { ids: string[]; onClos
                 <td className="p-4 text-gray-500 text-xs font-medium">Action</td>
                 {items.map(s => (
                   <td key={s.slug || s._id || s.id} className="p-4 text-center">
-                    <Link to={`/scholarships/${s.slug || s._id || s.id}`} onClick={onClose} className="inline-block px-3 py-1.5 text-xs text-white rounded-lg" style={{ backgroundColor: "#7B1F2E" }}>
+                    <Link to={`/scholarships/${s.slug || s._id || s.id}`} onClick={onClose} className="inline-block px-3 py-1.5 text-xs text-white rounded-lg" style={{ backgroundColor: "#500000" }}>
                       View Details
                     </Link>
                   </td>
@@ -340,7 +344,7 @@ export default function Scholarships() {
     const fetchScholarships = async () => {
       try {
         const data = await api.get('/scholarships');
-        setScholarshipList(data);
+        setScholarshipList(data.map(withDeadline));
       } catch (err) {
         console.error("Failed to fetch scholarships", err);
       } finally {
@@ -363,7 +367,7 @@ export default function Scholarships() {
 
   const [sortBy, setSortBy] = useState("deadline");
 
-  const filtered = scholarshipList.filter(s => {
+  const filtered = withMatch(scholarshipList, user as any).filter(s => {
     const q = search.toLowerCase();
     const matchSearch = !q || s.name.toLowerCase().includes(q) || s.country.toLowerCase().includes(q) ||
       s.university.toLowerCase().includes(q) || s.subjects.some((sub: string) => sub.toLowerCase().includes(q));
@@ -376,7 +380,7 @@ export default function Scholarships() {
     const matchDifficulty = !filters.difficulty || s.difficulty === filters.difficulty;
     return matchSearch && matchCountry && matchDegree && matchFunding && matchType && matchIelts && matchStatus && matchDifficulty;
   }).sort((a, b) => {
-    if (sortBy === "deadline") return (a.daysLeft || 999) - (b.daysLeft || 999);
+    if (sortBy === "deadline") return byDeadline(a, b);
     if (sortBy === "match") return (b.matchScore || 0) - (a.matchScore || 0);
     if (sortBy === "name") return a.name.localeCompare(b.name);
     return 0;
@@ -402,7 +406,7 @@ export default function Scholarships() {
   if (loading) return <ScholarshipsSkeleton />;
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#FDF8F5" }}>
+    <div className="min-h-screen" style={{ backgroundColor: "#FDF5F7" }}>
       <SEO 
         title="Scholarships for International Students | Fully Funded & No IELTS Options"
         description="Explore government, university, fully funded, no IELTS, Bachelor, Master’s, PhD and MBBS scholarships for international students."
@@ -411,30 +415,30 @@ export default function Scholarships() {
       />
       
       {/* Header */}
-      <div style={{ background: "linear-gradient(135deg, #7B1F2E, #3D0F17)" }} className="py-12">
+      <div style={{ background: "linear-gradient(135deg, #500000, #39000D)" }} className="py-12">
         <div className="max-w-7xl mx-auto px-4">
           <h1 className="text-3xl font-bold text-white mb-2">Find Scholarships Based on Your Profile</h1>
           <p className="text-red-200 mb-6">Search from 1000+ scholarships across 25+ countries</p>
 
           <div className="flex flex-col sm:flex-row gap-3 max-w-3xl">
             <div className="flex-1 relative group">
-              <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#7B1F2E] transition-colors" />
+              <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#500000] transition-colors" />
               <input
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search country, university, subject..."
-                className="w-full pl-12 pr-4 py-4 rounded-2xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-4 focus:ring-[#7B1F2E10] border-0 shadow-lg transition-all"
+                className="w-full pl-12 pr-4 py-4 rounded-2xl text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-4 focus:ring-[#50000010] border-0 shadow-lg transition-all"
               />
             </div>
             <button
               onClick={() => setFilterOpen(!filterOpen)}
-              className="flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-white text-[#7B1F2E] text-sm font-bold hover:bg-red-50 transition shadow-lg sm:w-auto w-full"
+              className="flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-white text-[#500000] text-sm font-bold hover:bg-red-50 transition shadow-lg sm:w-auto w-full"
             >
               <SlidersHorizontal size={18} />
               <span>Filters</span>
               {activeFiltersCount > 0 && (
-                <span className="w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center text-white ml-1" style={{ backgroundColor: "#7B1F2E" }}>
+                <span className="w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center text-white ml-1" style={{ backgroundColor: "#500000" }}>
                   {activeFiltersCount}
                 </span>
               )}
@@ -462,15 +466,15 @@ export default function Scholarships() {
               shadow-2xl lg:shadow-none flex flex-col transform transition-transform duration-500 ease-out
               ${filterOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
             `}>
-              <div className="bg-white lg:rounded-2xl shadow-sm border border-gray-100 overflow-hidden lg:sticky lg:top-24 h-full lg:h-auto flex flex-col">
+              <div className="brand-card-surface lg:rounded-2xl shadow-sm border border-brand-card-edge overflow-hidden lg:sticky lg:top-24 h-full lg:h-auto flex flex-col">
                 <div className="flex items-center justify-between p-5 border-b border-gray-100 bg-gray-50/50">
                   <div className="flex items-center gap-2">
-                    <Filter size={18} style={{ color: "#7B1F2E" }} />
+                    <Filter size={18} style={{ color: "#500000" }} />
                     <h3 className="font-bold text-gray-900">Filters</h3>
                   </div>
                   <div className="flex items-center gap-3">
                     {activeFiltersCount > 0 && (
-                      <button onClick={clearAll} className="text-xs text-[#7B1F2E] font-semibold hover:underline">Clear</button>
+                      <button onClick={clearAll} className="text-xs text-[#500000] font-semibold hover:underline">Clear</button>
                     )}
                     <button 
                       onClick={() => setFilterOpen(false)}
@@ -530,7 +534,7 @@ export default function Scholarships() {
                   <button 
                     onClick={() => setFilterOpen(false)}
                     className="w-full py-4 rounded-2xl text-white font-bold text-sm shadow-xl transition-all active:scale-[0.98]"
-                    style={{ backgroundColor: "#7B1F2E" }}
+                    style={{ backgroundColor: "#500000" }}
                   >
                     Show {filtered.length} Results
                   </button>
@@ -558,8 +562,8 @@ export default function Scholarships() {
                   <option value="name">Sort by Name</option>
                 </select>
                 <div className="flex bg-white rounded-lg border border-gray-200 overflow-hidden">
-                  <button onClick={() => setViewMode("grid")} className={`p-2 ${viewMode === "grid" ? "bg-[#7B1F2E] text-white" : "text-gray-500"}`}><Grid3X3 size={14} /></button>
-                  <button onClick={() => setViewMode("list")} className={`p-2 ${viewMode === "list" ? "bg-[#7B1F2E] text-white" : "text-gray-500"}`}><List size={14} /></button>
+                  <button onClick={() => setViewMode("grid")} className={`p-2 ${viewMode === "grid" ? "bg-[#500000] text-white" : "text-gray-500"}`}><Grid3X3 size={14} /></button>
+                  <button onClick={() => setViewMode("list")} className={`p-2 ${viewMode === "list" ? "bg-[#500000] text-white" : "text-gray-500"}`}><List size={14} /></button>
                 </div>
               </div>
             </div>
@@ -569,7 +573,7 @@ export default function Scholarships() {
               <div className="flex flex-wrap gap-2 mb-4">
                 {Object.entries(filters).map(([key, val]) =>
                   val ? (
-                    <span key={key} className="flex items-center gap-1 px-3 py-1 rounded-full text-xs bg-white border shadow-sm" style={{ borderColor: "#7B1F2E30", color: "#7B1F2E" }}>
+                    <span key={key} className="flex items-center gap-1 px-3 py-1 rounded-full text-xs bg-white border shadow-sm" style={{ borderColor: "#50000030", color: "#500000" }}>
                       {val}
                       <button onClick={() => updateFilter(key, val)}><X size={10} /></button>
                     </span>
@@ -580,16 +584,16 @@ export default function Scholarships() {
 
             {/* Compare Bar */}
             {compareList.length > 0 && (
-              <div className="mb-5 p-4 bg-white rounded-xl border-2 border-[#7B1F2E30] flex items-center justify-between flex-wrap gap-3">
+              <div className="mb-5 p-4 bg-white rounded-xl border-2 border-[#50000030] flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-2">
-                  <Scale size={16} style={{ color: "#7B1F2E" }} />
+                  <Scale size={16} style={{ color: "#500000" }} />
                   <span className="text-sm font-medium">{compareList.length} scholarships selected for comparison</span>
                 </div>
                 <div className="flex gap-2">
                   <button
                     onClick={() => setCompareOpen(true)}
                     className="px-4 py-2 text-xs text-white rounded-lg font-medium"
-                    style={{ backgroundColor: "#7B1F2E" }}
+                    style={{ backgroundColor: "#500000" }}
                   >
                     Compare Now
                   </button>
@@ -601,10 +605,10 @@ export default function Scholarships() {
             {/* Results Grid/List */}
             {filtered.length === 0 ? (
               <div className="text-center py-16 bg-white rounded-2xl">
-                <div className="text-[#7B1F2E] mb-4 flex justify-center"><Search size={48} /></div>
+                <div className="text-[#500000] mb-4 flex justify-center"><Search size={48} /></div>
                 <h3 className="font-bold text-gray-800 mb-2">No scholarships found</h3>
                 <p className="text-gray-500 text-sm mb-4">Try adjusting your search or filters</p>
-                <button onClick={clearAll} className="px-5 py-2 rounded-lg text-white text-sm" style={{ backgroundColor: "#7B1F2E" }}>Clear All Filters</button>
+                <button onClick={clearAll} className="px-5 py-2 rounded-lg text-white text-sm" style={{ backgroundColor: "#500000" }}>Clear All Filters</button>
               </div>
             ) : (
               <div className={viewMode === "grid" ? "grid md:grid-cols-2 xl:grid-cols-3 gap-5" : "flex flex-col gap-4"}>
