@@ -496,14 +496,14 @@ function ScholarshipManagement({ showToast }: any) {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <h2 className="font-bold text-gray-900">Scholarship Management ({filtered.length})</h2>
-        <div className="flex gap-2">
-          <div className="relative">
+        <div className="flex gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 min-w-0">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search..." className="pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none" />
+            <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search..." className="w-full sm:w-auto pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none" />
           </div>
           <button 
             onClick={() => setShowModal(true)} 
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#500000] text-white text-sm rounded-lg font-medium transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#50000030]"
+            className="flex flex-shrink-0 items-center gap-1.5 px-4 py-2 bg-[#500000] text-white text-sm rounded-lg font-medium whitespace-nowrap transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#50000030]"
           >
             <Plus size={14} /> Add Scholarship
           </button>
@@ -680,11 +680,11 @@ function StudentManagement({ showToast, setActiveTab, setAppFilter }: any) {
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <h2 className="font-bold text-gray-900">Student Management ({students.length})</h2>
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input type="text" placeholder="Search students..." className="pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none" />
+          <input type="text" placeholder="Search students..." className="w-full sm:w-auto pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none" />
         </div>
       </div>
 
@@ -2612,9 +2612,9 @@ function ReceiptGenerator() {
       <h2 className="font-bold text-gray-900 text-lg">Generate Receipt</h2>
       <p className="text-sm text-gray-500 -mt-4">Create and print premium receipts for students.</p>
 
-      <div className="grid lg:grid-cols-2 gap-8 print:block">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 print:block [&>*]:min-w-0">
         {/* Form Controls (Hidden during print) */}
-        <div className="space-y-5 brand-card-surface p-6 rounded-2xl shadow-sm border border-brand-card-edge print:hidden h-fit">
+        <div className="space-y-5 brand-card-surface p-4 sm:p-6 rounded-2xl shadow-sm border border-brand-card-edge print:hidden h-fit [&_.grid>*]:min-w-0">
           <h3 className="font-bold text-[#500000] border-b pb-2 mb-4">Receipt Details</h3>
           
           <div className="grid grid-cols-2 gap-4">
@@ -2667,8 +2667,9 @@ function ReceiptGenerator() {
           </div>
         </div>
 
-        {/* Invoice Preview (Printed) */}
-        <div id="printable-receipt" className="brand-card-surface p-10 rounded-2xl shadow-lg border border-brand-card-edge print:shadow-none print:border-none print:p-0 relative mx-auto w-full max-w-3xl min-h-[800px]">
+        {/* Invoice Preview (Printed). On phones the A4 layout scrolls sideways instead of squashing. */}
+        <div className="overflow-x-auto print:overflow-visible -mx-1 px-1">
+        <div id="printable-receipt" className="min-w-[600px] print:min-w-0 brand-card-surface p-10 rounded-2xl shadow-lg border border-brand-card-edge print:shadow-none print:border-none print:p-0 relative mx-auto w-full max-w-3xl min-h-[800px]">
           <div className="absolute inset-0 bg-white z-0 rounded-2xl print:rounded-none"></div>
           
           <div className="relative z-10 h-full flex flex-col">
@@ -2749,6 +2750,7 @@ function ReceiptGenerator() {
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
       
@@ -2886,20 +2888,20 @@ function ExpenseManagement({ showToast }: any) {
           <h2 className="font-bold text-gray-950 text-lg">Expense Management ({filtered.length})</h2>
           <p className="text-xs text-gray-500">Track and manage manual organizational expenses. These amounts will be deducted from your total revenue to calculate profit.</p>
         </div>
-        <div className="flex gap-2">
-          <div className="relative bg-white rounded-lg">
+        <div className="flex gap-2 w-full sm:w-auto">
+          <div className="relative bg-white rounded-lg flex-1 min-w-0">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search expenses..."
-              className="pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none bg-white w-48 sm:w-64"
+              className="pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none bg-white w-full sm:w-64"
             />
           </div>
           <button
             onClick={() => setShowModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#500000] text-white text-sm rounded-lg font-medium transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#50000030]"
+            className="flex flex-shrink-0 items-center gap-1.5 px-4 py-2 bg-[#500000] text-white text-sm rounded-lg font-medium whitespace-nowrap transition-all duration-200 hover:opacity-90 active:scale-95 focus:ring-2 focus:ring-[#50000030]"
           >
             <Plus size={14} /> Add Expense
           </button>

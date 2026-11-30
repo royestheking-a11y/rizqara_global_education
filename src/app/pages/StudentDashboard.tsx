@@ -368,16 +368,16 @@ function ProfileTab({ user, updateProfile }: any) {
         </div>
 
         <div className="flex items-center gap-4 mb-6">
-          <div className="w-16 h-16 rounded-full flex items-center justify-center text-white text-2xl font-bold" style={{ background: "linear-gradient(135deg, #500000, #39000D)" }}>
+          <div className="w-16 h-16 flex-shrink-0 rounded-full flex items-center justify-center text-white text-2xl font-bold" style={{ background: "linear-gradient(135deg, #500000, #39000D)" }}>
             {user.name?.charAt(0)}
           </div>
-          <div>
-            <h4 className="font-bold text-gray-900">{user.name}</h4>
-            <p className="text-sm text-gray-500">{user.email}</p>
+          <div className="min-w-0">
+            <h4 className="font-bold text-gray-900 break-words">{user.name}</h4>
+            <p className="text-sm text-gray-500 break-all">{user.email}</p>
           </div>
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 [&>*]:min-w-0">
           {[
             { label: "Full Name", key: "name", type: "text" },
             { label: "Email", key: "email", type: "email" },
@@ -402,7 +402,7 @@ function ProfileTab({ user, updateProfile }: any) {
                   style={{ borderColor: "#50000030" }}
                 />
               ) : (
-                <div className="px-3 py-2 rounded-lg text-sm text-gray-800" style={{ backgroundColor: "#FDF5F7" }}>
+                <div className="px-3 py-2 rounded-lg text-sm text-gray-800 break-words" style={{ backgroundColor: "#FDF5F7", overflowWrap: "anywhere" }}>
                   {user[field.key] || "Not set"}
                 </div>
               )}
@@ -549,27 +549,27 @@ function DocumentsTab({ user, updateProfile }: any) {
       </div>
 
       {/* Document Grid */}
-      <div className="brand-card-surface rounded-3xl shadow-sm border border-brand-card-edge p-6">
-        <div className="flex items-center justify-between mb-6">
+      <div className="brand-card-surface rounded-3xl shadow-sm border border-brand-card-edge p-4 sm:p-6">
+        <div className="flex items-center justify-between gap-3 mb-5 sm:mb-6">
           <h3 className="font-bold text-gray-900 text-lg">My Documents</h3>
-          <div className="text-[10px] font-bold text-gray-400 uppercase bg-gray-50 px-3 py-1 rounded-full border border-gray-100">Max Size: 2MB</div>
+          <div className="text-[10px] font-bold text-gray-400 uppercase bg-gray-50 px-3 py-1 rounded-full border border-gray-100 whitespace-nowrap">Max Size: 2MB</div>
         </div>
         
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0">
           {docs.map(doc => {
             const fileUrl = userDocs[doc.key];
             const isUploading = uploading === doc.key;
             const isSuccess = uploadSuccess === doc.key;
             
             return (
-              <div key={doc.key} className={`group flex items-center gap-4 p-4 rounded-2xl border transition-all duration-300 ${fileUrl ? 'border-green-100 bg-green-50/20' : 'border-gray-100 bg-white hover:border-[#50000020]'}`}>
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${fileUrl ? 'bg-green-500 text-white shadow-green-100' : 'bg-gray-50 text-[#500000] group-hover:bg-[#500000] group-hover:text-white'} shadow-sm`}>
+              <div key={doc.key} className={`group flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-2xl border transition-all duration-300 ${fileUrl ? 'border-green-100 bg-green-50/20' : 'border-gray-100 bg-white hover:border-[#50000020]'}`}>
+                <div className={`max-[359px]:hidden w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 rounded-xl flex items-center justify-center transition-all ${fileUrl ? 'bg-green-500 text-white shadow-green-100' : 'bg-gray-50 text-[#500000] group-hover:bg-[#500000] group-hover:text-white'} shadow-sm`}>
                   {fileUrl && !isUploading ? <CheckCircle size={20} /> : doc.icon}
                 </div>
                 
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <span className="text-sm font-bold text-gray-900">{doc.label}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-0.5">
+                    <span className="text-sm font-bold text-gray-900 break-words">{doc.label}</span>
                     {doc.required && <span className="text-[10px] font-bold text-[#500000] bg-[#50000010] px-1.5 py-0.5 rounded-md uppercase">*Required</span>}
                   </div>
                   <div className="flex items-center gap-3">
@@ -584,7 +584,7 @@ function DocumentsTab({ user, updateProfile }: any) {
                   </div>
                 </div>
 
-                <div className="relative">
+                <div className="relative flex-shrink-0">
                   {isUploading ? (
                     <div className="flex flex-col items-center gap-1">
                       <div className="w-6 h-6 border-2 border-[#50000010] border-t-[#500000] rounded-full animate-spin" />
@@ -596,7 +596,7 @@ function DocumentsTab({ user, updateProfile }: any) {
                       <span className="text-[8px] font-bold uppercase">Success</span>
                     </div>
                   ) : (
-                    <label className={`cursor-pointer flex items-center gap-2 px-4 py-2 text-[11px] font-black rounded-xl transition-all shadow-sm active:scale-95 ${fileUrl ? 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50' : 'bg-[#500000] text-white hover:opacity-90 shadow-[#50000020]'}`}>
+                    <label className={`cursor-pointer flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 text-[11px] whitespace-nowrap font-black rounded-xl transition-all shadow-sm active:scale-95 ${fileUrl ? 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50' : 'bg-[#500000] text-white hover:opacity-90 shadow-[#50000020]'}`}>
                       <Upload size={14} /> {fileUrl ? "RE-UPLOAD" : "UPLOAD"}
                       <input 
                         type="file" 

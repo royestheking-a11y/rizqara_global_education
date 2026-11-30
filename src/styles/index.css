@@ -9,3 +9,7 @@
 .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
 body { top: 0 !important; }
 font.goog-text-highlight, .VIpgJd-yAWNEb-VIpgJd-fmcmS-sn54Q { background: none !important; box-shadow: none !important; }
+
+/* Safety net: anything wider than a phone screen is cut off instead of zooming the whole page out.
+   `clip` (unlike `hidden`) keeps sticky headers working. */
+html, body { overflow-x: clip; }

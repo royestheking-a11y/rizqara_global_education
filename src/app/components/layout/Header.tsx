@@ -144,8 +144,9 @@ export function Header() {
           <div className="flex items-center justify-between gap-2 xl:gap-4 h-16 lg:h-[72px]">
 
             {/* Logo */}
-            <Link to="/" className="flex items-center flex-shrink-0" aria-label="RizQara Global Education home">
-              <Logo size="md" />
+            <Link to="/" className="flex items-center min-w-0 flex-shrink" aria-label="RizQara Global Education home">
+              <Logo size="md" className="max-[400px]:hidden" />
+              <Logo size="sm" className="min-[401px]:hidden" />
             </Link>
 
             {/* Desktop Navigation */}
@@ -194,7 +195,7 @@ export function Header() {
             </nav>
 
             {/* Right Actions */}
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5 sm:gap-1 flex-shrink-0">
               <button
                 onClick={() => {
                   setMobileOpen(false);
@@ -208,7 +209,7 @@ export function Header() {
               </button>
 
               {isLoggedIn && (
-                <button className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-[#FFF6F9] transition-colors relative" aria-label="Notifications">
+                <button className="hidden sm:flex w-10 h-10 items-center justify-center rounded-full hover:bg-[#FFF6F9] transition-colors relative" aria-label="Notifications">
                   <Bell size={18} className="text-gray-600" />
                   <span className="absolute top-2.5 right-2.5 w-1.5 h-1.5 rounded-full" style={{ backgroundColor: BRAND }} />
                 </button>
@@ -218,14 +219,14 @@ export function Header() {
                 <div className="relative">
                   <button
                     onClick={() => setUserMenuOpen(!userMenuOpen)}
-                    className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-[#FFF6F9] transition-colors"
+                    className="flex items-center gap-2 p-1 sm:pr-2 rounded-full hover:bg-[#FFF6F9] transition-colors"
                     aria-expanded={userMenuOpen}
                   >
                     <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style={{ backgroundColor: BRAND }}>
                       {user?.name?.charAt(0) || "U"}
                     </div>
                     <span className="hidden md:block text-sm font-medium text-gray-700 max-w-[80px] truncate">{user?.name?.split(" ")[0]}</span>
-                    <ChevronDown size={13} className="text-gray-400" />
+                    <ChevronDown size={13} className="hidden sm:block text-gray-400" />
                   </button>
 
                   {userMenuOpen && (

@@ -42,7 +42,7 @@ export default function Contact() {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-12">
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 [&>*]:min-w-0">
           {/* Contact Info */}
           <div className="space-y-5">
             <div className="brand-card-surface rounded-2xl p-5 shadow-sm border border-brand-card-edge">
@@ -57,9 +57,9 @@ export default function Contact() {
                   <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "#50000010" }}>
                     {item.icon}
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs text-gray-500">{item.label}</div>
-                    <div className="text-sm font-semibold text-gray-800">{item.value}</div>
+                    <div className="text-sm font-semibold text-gray-800" style={{ overflowWrap: "anywhere" }}>{item.value}</div>
                   </div>
                 </div>
               ))}
